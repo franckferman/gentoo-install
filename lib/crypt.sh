@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — crypt: the primitives every encryption variant shares
+# gentoo-install, crypt: the primitives every encryption variant shares
 # ----------------------------------------------------------------------------
 # LUKS2 containers, keyslot bookkeeping, secrets on a tmpfs, and the one rule
 # that shapes the whole module: a credential is never assumed to work, it is
 # exercised. Every such test goes through cryptsetup --disable-external-tokens,
 # because without that flag a machine whose TPM still answers will happily
-# validate any passphrase you hand it — the token answers instead of the
+# validate any passphrase you hand it, the token answers instead of the
 # material under test, and a dead credential reads as a live one.
 #
 # Nothing here runs at source time. steps/30_crypt.sh calls
@@ -79,7 +79,7 @@ crypt_config_defaults() {
   # A second, independent way in. Conservative by default only in the sense
   # that it costs the operator one more prompt: switching it off leaves a
   # machine whose single credential, once lost, loses the disk with it.
-  set_default crypt_recovery "yes" # yes|no — luks-tpm refuses no
+  set_default crypt_recovery "yes" # yes|no, luks-tpm refuses no
 
   # Secrets never come from a flag: argv is world-readable through ps. These
   # name a file whose first line is the secret; the environment variables
@@ -148,7 +148,7 @@ crypt_validate_early() {
 crypt_validate_pbkdf_params() {
   # --pbkdf-memory belongs to argon2. pbkdf2 has no memory parameter at all: it
   # is an iteration count and nothing else, and cryptsetup refuses the pair.
-  # Caught here rather than inside luksFormat, which runs in step 30 — after
+  # Caught here rather than inside luksFormat, which runs in step 30, after
   # step 20 has wiped the disk for a combination that was never going to work.
   local pbkdf="${CFG[crypt_pbkdf]:-argon2id}"
 
@@ -170,7 +170,7 @@ crypt_validate_config() {
 
   validate_enum "encryption variant" "${CFG[crypt]}" "--crypt" \
     "none:no encryption at all; the disk is readable by whoever holds it" \
-    "luks-passphrase:LUKS2, passphrase typed at every boot — the default" \
+    "luks-passphrase:LUKS2, passphrase typed at every boot, the default" \
     "luks-tpm:LUKS2 unlocked by the TPM, recovery passphrase in another slot" \
     "luks-keyfile-gpg:LUKS2 opened by a GPG-wrapped key file on the ESP"
 
@@ -270,9 +270,9 @@ crypt_pcr_rationale() {
   # Why this list and not another one. Printed by the plan, because a policy
   # nobody can explain is a policy nobody can change safely.
   log "PCR policy ${CFG[crypt_pcrs]} on bank ${CFG[crypt_pcr_bank]}"
-  log "       0  the firmware itself — a BIOS update changes it, and that is"
+  log "       0  the firmware itself, a BIOS update changes it, and that is"
   log "          the one event that breaks sealing on real fleets"
-  log "       2,3  option ROMs and their configuration — a card added or removed"
+  log "       2,3  option ROMs and their configuration, a card added or removed"
   log "       6  platform events"
   log "       4 is deliberately out: it measures the boot binary, which is"
   log "          rewritten at every kernel build. Binding it would break the"
@@ -298,7 +298,7 @@ readonly CRYPT_EMPTY_PCR="3D458CFE55CC03EA1F443F1562BEEC8DF51C75E14A9FCF9A7234A1
 crypt_warn_empty_pcrs() {
   # Measured on the machine in front of us, not assumed. On a good deal of
   # consumer firmware, registers 2, 3 and 6 hold exactly the empty value, so
-  # the default policy binds one register — 0 — and the other three add
+  # the default policy binds one register, 0, and the other three add
   # nothing at all. Worth knowing before trusting the list, and cheap to say:
   # the registers are world-readable in sysfs.
   local dir="/sys/class/tpm/tpm0/pcr-${CFG[crypt_pcr_bank]:-sha256}" n v
@@ -404,8 +404,8 @@ crypt_secret_file() {
   #
   #     key="$(crypt_secret_file recovery)"
   #
-  # a command substitution, which is a subshell. The two registrations below —
-  # _GI_CRYPT_SECRETS for crypt_wipe_secrets(), track_temp for cleanup() —
+  # a command substitution, which is a subshell. The two registrations below -
+  # _GI_CRYPT_SECRETS for crypt_wipe_secrets(), track_temp for cleanup() -
   # were made in that subshell and died with it. The array the trap read was
   # empty at every exit, so nothing was ever wiped: a file holding the LUKS
   # passphrase in clear stayed on the tmpfs for the length of the run and past
@@ -417,7 +417,7 @@ crypt_secret_file() {
   # version that printed: crypt_arm_secret_trap() is called by the step, in
   # the parent shell, before any secret exists. A `trap ... EXIT` armed inside
   # a subshell fires when that subshell ends, and _crypt_exit_trap calls
-  # cleanup(), which unmounts every tracked mount — which is how arming it
+  # cleanup(), which unmounts every tracked mount, which is how arming it
   # here once tore the target tree down mid-run, three lines after a mount.
   # The locals are prefixed because printf -v writes into whatever name the
   # caller passed, and a local of that name here would swallow it: the first
@@ -465,8 +465,8 @@ crypt_hold_key() {
   # variants/crypt/luks-tpm.sh): it happens in step 75, inside the target,
   # because that is where clevis exists. The key that proves the right to edit
   # the header therefore has to outlive the step that made it. It stays where
-  # every other secret stays — a mode-600 file on a tmpfs, registered for the
-  # trap — and the run wipes it on every exit path, including Ctrl-C.
+  # every other secret stays, a mode-600 file on a tmpfs, registered for the
+  # trap, and the run wipes it on every exit path, including Ctrl-C.
   #
   # This lives in lib/crypt.sh and not in the variant on purpose: step 75 loads
   # the variant again, which re-sources the file and resets every variable in
@@ -521,7 +521,7 @@ crypt_read_passphrase() {
   fi
 
   # printf -v writes into the name the caller passed, so a name this function
-  # already uses as a local would be filled here and stay empty out there — an
+  # already uses as a local would be filled here and stay empty out there, an
   # empty passphrase, silently, with no error on any path. crypt_secret_file()
   # shipped with exactly that collision on `path`. Refused rather than risked.
   case "$varname" in
@@ -579,7 +579,7 @@ crypt_say_keymap() {
   # The passphrase is typed here, on the console of a live image, and again at
   # every boot on the console of the installed machine. If those two consoles
   # disagree about the keyboard, the passphrase that was set is not the one the
-  # operator meant to set, and the mismatch only shows at the next boot — by
+  # operator meant to set, and the mismatch only shows at the next boot, by
   # which time the disk is encrypted with it. Loading a keymap is not this
   # installer's business, but saying which one is loaded costs nothing.
   local map=""
@@ -627,7 +627,7 @@ crypt_check_passphrase_strength() {
   case "$secret" in
     *[^[:print:]]*)
       warn "the ${label} contains a non-printable character"
-      warn "       the boot prompt may not reproduce it — it often has no"
+      warn "       the boot prompt may not reproduce it, it often has no"
       warn "       keymap loaded and only knows US QWERTY"
       ;;
   esac
@@ -683,7 +683,7 @@ crypt_test_key_file() {
   # meaning: a LUKS2 token plugin is consulted before the material handed on
   # the command line, so on a machine whose TPM still answers, this command
   # succeeds with *any* key file unless the flag is there. A credential that
-  # no longer works then reads as working — which is exactly the state a
+  # no longer works then reads as working, which is exactly the state a
   # machine is in just before a BIOS update kills the sealing for good.
   #
   # Args: $1 = device, $2 = key file, $3 = keyslot (optional; "" means any).
@@ -720,12 +720,12 @@ crypt_record_way_in() {
   local entry
   for entry in ${_GI_CRYPT_WAYS_IN[@]+"${_GI_CRYPT_WAYS_IN[@]}"}; do
     if [[ "${entry%%|*}" == "$1" ]]; then
-      ok "proved again: slot $1 opens the container — $2"
+      ok "proved again: slot $1 opens the container, $2"
       return 0
     fi
   done
   _GI_CRYPT_WAYS_IN+=("$1|$2")
-  ok "proved: slot $1 opens the container — $2"
+  ok "proved: slot $1 opens the container, $2"
 }
 
 crypt_forget_ways_in() {
@@ -766,7 +766,7 @@ crypt_require_ways_in() {
 # --------------------------------------------------------------------------- #
 crypt_format_args() {
   # The luksFormat argv, minus the device and the key file. Printed one
-  # argument per line so a caller can mapfile it — a returned value, stdout.
+  # argument per line so a caller can mapfile it, a returned value, stdout.
   printf '%s\n' --type luks2 --batch-mode
   printf '%s\n' --cipher "${CFG[crypt_cipher]}"
   printf '%s\n' --key-size "${CFG[crypt_key_size]}"
@@ -819,8 +819,8 @@ crypt_open_for_resume() {
   # key material in memory and on a tmpfs; a later invocation has neither, and
   # the container it must reopen is the only thing standing between the journal
   # and the tree that journal describes. Every variant this project ships
-  # guarantees a slot a human can produce — crypt_require_ways_in(2) refuses to
-  # finish otherwise — so asking for a passphrase works for all of them, and for
+  # guarantees a slot a human can produce, crypt_require_ways_in(2) refuses to
+  # finish otherwise, so asking for a passphrase works for all of them, and for
   # the keyfile variant it is the recovery slot rather than the envelope on an
   # ESP that is not mounted yet.
   #
@@ -965,14 +965,14 @@ crypt_tpm_present() {
 # Where clevis runs.
 #
 # Sealing needs clevis, jose and the tpm2 helpers, and the medium the Gentoo
-# handbook tells everyone to boot — install-amd64-minimal.iso — ships none of
+# handbook tells everyone to boot, install-amd64-minimal.iso, ships none of
 # them, cannot install them (it carries no ebuild repository) and never will.
 # Requiring them on the live medium made this variant unusable on the standard
 # one, which run 4 established by refusing there, with a message that said the
 # opposite of what had happened.
 #
 # So the binding runs inside the target, with the very clevis that has to
-# release the key at every boot afterwards — which is also the stronger proof.
+# release the key at every boot afterwards, which is also the stronger proof.
 # Nothing else about it changes: the device, the keyslot and the header are the
 # same on both sides of a chroot, and the PCRs this project binds (0, 2, 3, 6)
 # measure the firmware and its option ROMs, not the operating system reading
@@ -1001,7 +1001,7 @@ crypt_clevis_run() {
 }
 
 crypt_clevis_capture() {
-  # The same for a command whose stdout is the answer — never through run_cmd,
+  # The same for a command whose stdout is the answer, never through run_cmd,
   # because a value is not a side effect.
   if [[ "$CRYPT_CLEVIS_IN_TARGET" == "yes" ]]; then
     chroot_capture "$@"
@@ -1058,7 +1058,7 @@ crypt_clevis_verify_seal() {
   # A token in `clevis luks list` proves a token exists and nothing else: it
   # reads identically whether the TPM honours it or refuses it. The only proof
   # is to make the TPM do the work and check what comes back against the
-  # keyslot — which is what this does, and what the internal tooling had to
+  # keyslot, which is what this does, and what the internal tooling had to
   # learn the expensive way after a BIOS update.
   # Args: $1 = device, $2 = slot.
   local dev="$1" slot="$2" released rc=0
@@ -1102,10 +1102,10 @@ crypt_warn_if_persistent() {
   #
   # crypt_secure_tmpdir asks exactly this of the three candidates it picks
   # between, and says out loud when the answer is no: "key material will touch
-  # a persistent filesystem while this runs — it is deleted afterwards, and
+  # a persistent filesystem while this runs, it is deleted afterwards, and
   # deleted is not erased". The one directory it never sees is the one below:
   # the copy the sealing side reads has to sit at a path both sides agree on,
-  # so it is placed by name rather than chosen — and, until now, never asked
+  # so it is placed by name rather than chosen, and, until now, never asked
   # about. Measured with /run unbound: the key landed on ext4 in the clear and
   # nothing was said.
   #
@@ -1137,7 +1137,7 @@ crypt_key_for_target() {
   #
   # The answer goes into a global and not to stdout, which would make every
   # caller a command substitution: a copy created in a subshell is registered
-  # for the trap in that subshell and left behind when it ends — a key file
+  # for the trap in that subshell and left behind when it ends, a key file
   # surviving the run, which is the one outcome this module exists to prevent.
   # Args: $1 = path on this side.
   local path="$1" copy root
@@ -1225,7 +1225,7 @@ crypt_load_variant() {
     fi
   done
 
-  log "encryption variant: ${name} — $(crypt_variant_describe)"
+  log "encryption variant: ${name}, $(crypt_variant_describe)"
 }
 
 crypt_require_variant_cmds() {
@@ -1245,7 +1245,7 @@ crypt_family() {
   # Two spellings exist because two things name the same choice. Step 30's
   # catalogue is the directory variants/crypt, so the setting and the journal
   # read luks-passphrase; the kernel command line, the dracut module list and
-  # the package list all speak of passphrase. Nothing wrong with either — but
+  # the package list all speak of passphrase. Nothing wrong with either, but
   # step 70 compared the long spelling against the short one and fell to its
   # default arm, so "Unknown crypt variant: luks-passphrase" stopped every
   # encrypted install before an initramfs could be built. Step 95 had been
@@ -1298,8 +1298,8 @@ CRYPT_DEVICE=""
 # What crypt_variant_apply() built, as "slot:role" words. It is a global and
 # not a value printed on stdout, and the reason is the one lib/core.sh gives
 # for its file writers: `record="$(crypt_variant_apply)"` would run apply in a
-# subshell, and every secret file it registered — for the trap, for cleanup(),
-# for verify() to test — would die with that subshell, unwiped and unreachable.
+# subshell, and every secret file it registered, for the trap, for cleanup(),
+# for verify() to test, would die with that subshell, unwiped and unreachable.
 # shellcheck disable=SC2034  # written by variants/crypt/*.sh, read by steps/30_crypt.sh
 CRYPT_RECORD=""
 
@@ -1347,7 +1347,7 @@ crypt_show_existing_header() {
     warn "$(printf '       keyslots  %s' "${slots[*]}")"
   fi
   warn "       reformatting destroys every one of them, and every byte the"
-  warn "       container protects becomes unreadable — there is no undo"
+  warn "       container protects becomes unreadable, there is no undo"
 }
 
 crypt_confirm_format() {
@@ -1384,11 +1384,11 @@ crypt_keyfile_path() {
   #
   # Those are two different things, and the difference broke the automatic
   # unlock without breaking the boot, which is why it survived. The variant
-  # writes the key to crypt_key_dir — /boot/efi by default, a path in the
+  # writes the key to crypt_key_dir, /boot/efi by default, a path in the
   # target. Step 70 tells dracut rd.luks.key=<path>:UUID=<esp>, and that <path>
   # is relative to the root of the ESP. With the default layout the ESP is
   # mounted at /boot, so a key written to /boot/efi/luks-key.gpg is
-  # /efi/luks-key.gpg as the initramfs sees it — while the journal recorded the
+  # /efi/luks-key.gpg as the initramfs sees it, while the journal recorded the
   # constant /luks-key.gpg. The initramfs found nothing, fell back to asking
   # for the recovery passphrase, and the machine booted: the one file the
   # variant exists to place was never read.
@@ -1418,7 +1418,7 @@ crypt_keyfile_path() {
 
 crypt_keyfile_reachable() {
   # True when the key file will sit on the filesystem the initramfs is told to
-  # mount. Anything else — a path on the encrypted root, say — is a key the
+  # mount. Anything else, a path on the encrypted root, say, is a key the
   # initramfs cannot reach, because it has not opened that filesystem yet.
   local dir esp
   [[ -z "${CFG[crypt_keyfile_uuid]:-}" ]] || return 0 # another device, their call

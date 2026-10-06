@@ -1,10 +1,10 @@
 #!/usr/bin/env bats
 #
-# gentoo-install — the step registry and the step selector
+# gentoo-install, the step registry and the step selector
 # ----------------------------------------------------------------------------
 # The step number is the public API (DESIGN.md §4): it appears in --steps, in
 # the README and in an operator's notes. The function behind it is an
-# implementation detail — which is exactly why nothing but a test notices when
+# implementation detail, which is exactly why nothing but a test notices when
 # the registry names a function no file defines. This repository shipped three
 # cycles with ten placeholders that announced "done" and did nothing.
 #
@@ -163,7 +163,7 @@ load helper
   [ "$status" -eq 0 ]
   # Counted from the directory rather than written down: one file per step is
   # the rule (DESIGN.md §4), and a literal here would have to be edited by
-  # whoever adds a step — which is exactly the second point of truth the step
+  # whoever adds a step, which is exactly the second point of truth the step
   # registry exists to avoid.
   local expected
   expected="$(find "${GI_ROOT}/steps" -maxdepth 1 -name '*.sh' | wc -l)"
@@ -181,7 +181,7 @@ load helper
 @test "every step in the registry has a section of its own in the README" {
   # The README's table of contents is the table of the steps, and its sections
   # are one per step. That 1:1 alignment is the promise that reading the README
-  # tells you what the installer does — a step added to the registry and left
+  # tells you what the installer does, a step added to the registry and left
   # out of the page breaks it silently, which is what happened to the eleventh.
   local missing=""
   missing="$(gi_bash '
@@ -198,8 +198,8 @@ load helper
 #  A failure that must stop the run                                           #
 # --------------------------------------------------------------------------- #
 @test "a failed pre-flight stops the run instead of being accumulated" {
-  # Found by running it. Pre-flight refused a 16 GiB disk — "minimum 20", and
-  # "--force does not lift these: they are proofs, not confirmations" — and the
+  # Found by running it. Pre-flight refused a 16 GiB disk, "minimum 20", and
+  # "--force does not lift these: they are proofs, not confirmations", and the
   # run carried on and erased that disk anyway. Accumulating is right for
   # almost every step; it is wrong for the one whose job is to decide whether
   # anything may be written at all.
@@ -348,7 +348,7 @@ load helper
 @test "a target without dracut is not told its machine will not boot" {
   # dracut is not in a stage3, so on a fresh target its module directory does
   # not exist and every module it provides is "missing". The check said so
-  # anyway and ended on "the machine will not open its container" — on every
+  # anyway and ended on "the machine will not open its container", on every
   # encrypted install, a minute before emerging the package that brings them.
   local dir
   dir="$(gi_tmp)/nodracut"
@@ -387,7 +387,7 @@ load helper
 }
 
 @test "an unreadable initramfs is not reported as one missing the crypt module" {
-  # lsinitrd returns nothing for a file another process is still writing — an
+  # lsinitrd returns nothing for a file another process is still writing, an
   # initramfs being copied onto the ESP, for instance. Watched on a musl
   # install: the run warned that the crypt module was missing from an image
   # that carried it, as lsinitrd said plainly a minute later.
@@ -420,7 +420,7 @@ load helper
 
 @test "every spelling of / is refused as a chroot target" {
   # The test was textual, so "/" and "//" were refused while "/.", "/..",
-  # "/mnt/.." and "/tmp/../" went through — and every mount below would then
+  # "/mnt/.." and "/tmp/../" went through, and every mount below would then
   # have landed on the running system, with chroot_cleanup unmounting its
   # /proc, /sys and /dev afterwards. That is the sentence the refusal already
   # carried and could not keep.
@@ -455,8 +455,8 @@ load helper
 # --------------------------------------------------------------------------- #
 # The whole promise of step 10 is the list in one pass: an operator fixes what
 # it names, starts the install, and does not meet a twelfth refusal in step 20.
-# The filesystem lookup asked for `fs`, `filesystem` and `root_fs` — three
-# names nothing declares — so the answer was always the ext4 fallback.
+# The filesystem lookup asked for `fs`, `filesystem` and `root_fs`, three
+# names nothing declares, so the answer was always the ext4 fallback.
 
 @test "the filesystem tool required is the one the layout asks for" {
   local out
@@ -514,7 +514,7 @@ load helper
   # run said so:
   #     Conflict: 2 blocks (2 unsatisfied)
   # Measured in that target: sys-apps/systemd is installed, its IUSE carries
-  # boot, its USE does not — the stub comes back from the package that is
+  # boot, its USE does not, the stub comes back from the package that is
   # already there.
   run --separate-stderr bash -c 'source "$GI_ENTRY"; set +e
     config_init_defaults >/dev/null 2>&1
@@ -579,8 +579,8 @@ load helper
 }
 
 @test "and a service that will not enable leaves something behind to do" {
-  # Every caller ignores the return value — a service is not a reason to stop
-  # an install — so without a to-do, step 95 said "nothing was left half-done"
+  # Every caller ignores the return value, a service is not a reason to stop
+  # an install, so without a to-do, step 95 said "nothing was left half-done"
   # about a machine with no network service at all.
   run --separate-stderr bash -c 'source "$GI_ENTRY"; set +e
     config_init_defaults >/dev/null 2>&1
@@ -701,8 +701,8 @@ load helper
 }
 
 @test "a systemd initramfs is checked for the unit it will actually start" {
-  # The image that hung held crypt, crypt-lib, dm and systemd — every module
-  # this check asked for — and had no systemd-cryptsetup in it, which is what
+  # The image that hung held crypt, crypt-lib, dm and systemd, every module
+  # this check asked for, and had no systemd-cryptsetup in it, which is what
   # a systemd initramfs starts to open a container. It reported PASS.
   run --separate-stderr bash -c 'source "$GI_ENTRY"; set +e
     _fin_crypt() { printf "passphrase\n"; }
@@ -753,8 +753,8 @@ dm"
   # Measured on a systemd target: sys-apps/systemd came back with
   # USE=cryptsetup at 10:16 and /boot/initramfs-….img was still the one from
   # 09:48, without the systemd-cryptsetup module in it. Nothing downstream
-  # noticed — the kernel was installed and /boot held an image, so the build
-  # was skipped — and the machine could not open its own root.
+  # noticed, the kernel was installed and /boot held an image, so the build
+  # was skipped, and the machine could not open its own root.
   run --separate-stderr bash -c 'source "$GI_ENTRY"; set +e
     DRY_RUN=no
     KERNEL_INITRAMFS_STALE=yes
@@ -802,7 +802,7 @@ dm"
   # dracut adds --kernel-cmdline to the kernel_cmdline its configuration files
   # already carry, and step 70 writes exactly that line into
   # /etc/dracut.conf.d/70-gentoo-install.conf. Given both, the .cmdline section
-  # of the built image held the line twice — read out of it with objcopy, and
+  # of the built image held the line twice, read out of it with objcopy, and
   # printed by the kernel at every boot.
   run --separate-stderr bash -c 'source "$GI_ENTRY"; set +e
     config_init_defaults >/dev/null 2>&1
@@ -1012,7 +1012,7 @@ dm"
 @test "a genkernel target is not given dracut to install" {
   # sys-kernel/dracut was in every encrypted target's package list regardless
   # of what builds the image. On a genkernel machine that installs a second
-  # initramfs generator nothing will ever run — and leaves it on disk for
+  # initramfs generator nothing will ever run, and leaves it on disk for
   # whatever picks it up next.
   run --separate-stderr bash -c 'source "$GI_ENTRY"; set +e
     config_init_defaults >/dev/null 2>&1

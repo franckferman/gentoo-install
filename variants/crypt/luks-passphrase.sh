@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — crypt variant: luks-passphrase
+# gentoo-install, crypt variant: luks-passphrase
 # ----------------------------------------------------------------------------
 # LUKS2, and a passphrase typed at every boot. The default variant, because it
 # is what most people want and because it depends on no hardware: no TPM, no
@@ -64,7 +64,7 @@ crypt_variant_show() {
     warn "no recovery keyslot (crypt_recovery = no)"
     warn "       one credential will stand between this machine and its data"
     warn "       forget it, mistype it at creation, or lose the note it is"
-    warn "       written on, and the disk is unreadable — there is no reset"
+    warn "       written on, and the disk is unreadable, there is no reset"
     warn "       crypt_recovery = yes adds a second passphrase in slot ${CFG[crypt_recovery_slot]}"
   fi
   if crypt_is_luks "$dev"; then

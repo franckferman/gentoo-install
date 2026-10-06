@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — step 30: encryption
+# gentoo-install, step 30: encryption
 # ----------------------------------------------------------------------------
 # Picks one of the variants under variants/crypt/ and runs it. The step itself
 # knows nothing about LUKS, TPMs or GPG: it validates, loads, plans, confirms,
 # applies, and then refuses to declare the machine finished until the variant
 # has proved, by exercising them, that there is more than one way back into the
-# container. "none" is a variant like the others and says so out loud — a step
+# container. "none" is a variant like the others and says so out loud, a step
 # that vanishes when encryption is off leaves the operator guessing.
 #
 # Usage:  ./gentoo-install.sh --steps 30    (see --help)
@@ -20,7 +20,7 @@ _GI_STEP30_LOADED=1
 
 # The libraries this step needs. Each one is a no-op when it is already
 # loaded, so sourcing them here costs nothing under the entry point and makes
-# the step usable on its own — which is how it gets tested.
+# the step usable on its own, which is how it gets tested.
 _gi_step30_self="$(readlink -f -- "${BASH_SOURCE[0]}")"
 _gi_step30_root="${_gi_step30_self%/*}"
 _gi_step30_root="${_gi_step30_root%/*}"
@@ -119,7 +119,7 @@ step_30_crypt() {
   # apply() acts and leaves its record in CRYPT_RECORD. It is called plainly,
   # never as "$(crypt_variant_apply)": a command substitution is a subshell,
   # and the secret files apply() registers for the trap would be forgotten the
-  # moment it returned — the same trap lib/core.sh documents for its writers.
+  # moment it returned, the same trap lib/core.sh documents for its writers.
   CRYPT_RECORD=""
   if ! crypt_variant_apply; then
     err "step 30: ${variant} could not be applied"
@@ -144,8 +144,8 @@ step_30_crypt() {
 
   # verify() is the part no flag lifts. --force lifts confirmations, it does
   # not lift proofs: a machine is not finished until a way back into it has
-  # been exercised, here, now. It runs last because what it proves — for the
-  # keyfile variant, the file as deployed — has to be in place first.
+  # been exercised, here, now. It runs last because what it proves, for the
+  # keyfile variant, the file as deployed, has to be in place first.
   if ! crypt_variant_verify; then
     err "step 30: ${variant} was applied but could not be proved"
     err "       do not reboot into this container yet"
@@ -162,8 +162,8 @@ step_30_crypt() {
 _step30_finish_provisioning() {
   # Step 20 stops after partitioning when a container is expected, because a
   # filesystem written before the LUKS header is a filesystem the header
-  # overwrites. The container is open now, so the rest of the provisioning —
-  # volume group, filesystems, mounts, check — runs here, on the mapper.
+  # overwrites. The container is open now, so the rest of the provisioning -
+  # volume group, filesystems, mounts, check, runs here, on the mapper.
   #
   # Nothing to do when the layout was already provisioned (step 20 got all the
   # way through because no encryption was asked for) or when there is no plan to

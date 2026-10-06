@@ -4,8 +4,8 @@
 # These two are the only things this installer does that outlive the run and are
 # global to the machine, and they are the only two that have actually broken
 # one. An install to a loop image, run on a working Gentoo laptop, wrote an
-# NVRAM entry labelled 'gentoo' pointing at the loop device's ESP — displacing
-# the entry that machine booted from — and then rebooted, because the run
+# NVRAM entry labelled 'gentoo' pointing at the loop device's ESP, displacing
+# the entry that machine booted from, and then rebooted, because the run
 # carried --yes and the reboot prompt accepted it. The next power-on found no
 # bootable entry. Nothing was wiped and no data was lost, but recovering it took
 # a live USB and a chroot.
@@ -147,7 +147,7 @@ load helper
 @test "the plan hands the root filesystem to the mapper, not the partition" {
   # The rewrite is the whole point of the handover: after step 30 opens the
   # container, mkfs must land inside it. Everything else in the plan is left
-  # alone — the ESP is outside the container and stays where it is.
+  # alone, the ESP is outside the container and stays where it is.
   local out
   out="$(gi_capture 'disk_plan_retarget_crypt "$1" /dev/mapper/gentoo' "$(
     printf 'meta\tlvm\tno\t0\t-\t-\nesp\tESP\t/boot\t1024\tvfat\t/dev/sda1\npart\troot\t/\t20000\text4\t/dev/sda2\n'
@@ -196,7 +196,7 @@ load helper
 
 @test "the unified image is signed before it is copied to the fallback path" {
   # Order, not decoration. A firmware with Secure Boot on starts
-  # EFI/BOOT/BOOTX64.EFI and refuses it unsigned — so copying first and signing
+  # EFI/BOOT/BOOTX64.EFI and refuses it unsigned, so copying first and signing
   # after would leave the one file that actually boots without a signature.
   # Verified on a real image as well: sbverify --cert says "Signature
   # verification OK" for both the image and its copy.
@@ -212,7 +212,7 @@ load helper
 @test "the root's ancestors come back as bare names, not as a drawn tree" {
   # lsblk's inverse mode still draws the tree: "└─nvme0n1p3", "    └─nvme0n1".
   # `tr -d ' '` removed the spaces and left the box-drawing characters, so no
-  # name here ever equalled a plain disk name. Two guards were built on it —
+  # name here ever equalled a plain disk name. Two guards were built on it -
   # the one that lets step 80 write an NVRAM entry, and the one that stops a
   # stale plan from mounting the running system's own filesystems.
   local body
@@ -223,7 +223,7 @@ load helper
 
 @test "and this machine's own disk is recognised as its own" {
   # Skipped where / is not on a block device, which is what a live ISO and this
-  # suite's container look like — and is exactly the case that hid the defect.
+  # suite's container look like, and is exactly the case that hid the defect.
   local src last
   src="$(findmnt -rno SOURCE --mountpoint / 2>/dev/null || true)"
   [[ -n "$src" && -b "$src" ]] || skip "/ is not on a block device here"
@@ -253,7 +253,7 @@ load helper
 # --------------------------------------------------------------------------- #
 # The guard above was added after the accident and wired into one path: the
 # efistub variant, which calls efibootmgr through boot_create_entry. grub and
-# systemd-boot do not call efibootmgr at all — grub-install and bootctl install
+# systemd-boot do not call efibootmgr at all, grub-install and bootctl install
 # write the entry themselves, through the efivarfs they find in the chroot. And
 # step 50 binds this machine's /sys into the target, so on a UEFI host that
 # efivarfs is this machine's. Measured before the fix: with the target a loop
@@ -308,8 +308,8 @@ EOF
 }
 
 @test "bootctl install is refused its variables for a disk that is not this machine's" {
-  # Its own guard asked a different question — "is there an efivarfs in the
-  # chroot" — which on a UEFI host answers yes about this machine's own.
+  # Its own guard asked a different question, "is there an efivarfs in the
+  # chroot", which on a UEFI host answers yes about this machine's own.
   local dir
   dir="$(gi_tmp)/s1"
   mkdir -p "${dir}/boot" "${dir}/sys/firmware/efi/efivars"
@@ -372,7 +372,7 @@ EOF
 # because efibootmgr reads the NVRAM of the machine it runs on, and this host
 # has a Linux Boot Manager entry of its own, dated the day before. grub is
 # worse: boot_label defaults to 'gentoo' and a Gentoo workstation has an entry
-# of exactly that name. efistub fails the other way — it demanded an entry that
+# of exactly that name. efistub fails the other way, it demanded an entry that
 # step 80 had deliberately not written, and failed a correct install.
 
 @test "the systemd-boot verifier does not claim this machine's own NVRAM entry" {

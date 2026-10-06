@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — step 20: partition and format the target disk (DESTRUCTIVE)
+# gentoo-install, step 20: partition and format the target disk (DESTRUCTIVE)
 # ----------------------------------------------------------------------------
 # The one step in this installer that cannot be undone, so it is the one that
 # says the most before it acts. In order: validate the settings, take an
@@ -29,7 +29,7 @@ _GI_STEP20_LOADED=1
 # --------------------------------------------------------------------------- #
 _step20_already_provisioned() {
   # Read, compare, and say which of the three happened (DESIGN.md §9). The
-  # question is not "did we run before" — the journal answers that — but "is
+  # question is not "did we run before", the journal answers that, but "is
   # the tree this plan describes standing right now", which is the only thing
   # the steps after this one care about.
   # Args: $1 = plan text.
@@ -61,7 +61,7 @@ _step20_awaiting_container() {
   # does: the LUKS header lives in the partition, and a filesystem written there
   # first is a filesystem the header overwrites. disk_pv_device() already says
   # the disk layer "notices that a container is already open and builds on it",
-  # so the missing piece was never the knowledge — it was the moment. Step 20
+  # so the missing piece was never the knowledge, it was the moment. Step 20
   # partitions and hands over; step 30 opens the container and calls the rest of
   # the provisioning on the mapper.
   #

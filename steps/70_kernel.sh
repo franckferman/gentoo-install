@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — step 70: kernel, initramfs and the command line that boots it
+# gentoo-install, step 70: kernel, initramfs and the command line that boots it
 # ----------------------------------------------------------------------------
-# Three ways to get a kernel — dist-kernel, genkernel, manual — behind one step.
+# Three ways to get a kernel, dist-kernel, genkernel, manual, behind one step.
 # What the step itself owns is the part that decides whether an encrypted
 # machine comes back up: the dracut module list and the kernel command line,
 # both composed from what steps 20 and 30 recorded rather than hardcoded. An
@@ -73,7 +73,7 @@ target_crypt() {
 target_layout() { target_fact disk_layout disk.layout "minimal"; }
 
 target_topology() {
-  # plain | lvm — the storage shape the kernel command line, the initramfs and
+  # plain | lvm, the storage shape the kernel command line, the initramfs and
   # the bootloaders have to speak to.
   #
   # Not the same question as disk_layout, and confusing the two cost a whole
@@ -126,7 +126,7 @@ kernel_variant() {
 # --------------------------------------------------------------------------- #
 kernel_cmdline() {
   # Composed from the crypt variant, the disk layout and the initramfs that
-  # will read it — never hardcoded. Four crypt variants times two layouts is
+  # will read it, never hardcoded. Four crypt variants times two layouts is
   # eight command lines, and the one that is wrong is the one nobody tested.
   # Prints on stdout and changes nothing, so all eight can be exercised without
   # a disk anywhere near the machine (DESIGN.md §7).
@@ -282,7 +282,7 @@ kernel_warn_console_takeover() {
   # A console= that names only a serial port takes the screen away.
   #
   # The kernel prints to every console= it is given and makes the last one
-  # /dev/console. Name ttyS0 and nothing else and the framebuffer goes quiet —
+  # /dev/console. Name ttyS0 and nothing else and the framebuffer goes quiet -
   # including the initramfs asking for the LUKS passphrase, which is the one
   # message a person has to see. A machine that boots correctly and says nothing
   # where anybody is looking is indistinguishable from a machine that hung.
@@ -300,7 +300,7 @@ kernel_warn_console_takeover() {
   consoles="$(printf '%s\n' "$line" | tr ' ' '\n' | sed -n 's/^console=//p')"
   [[ -n "$consoles" ]] || return 0
   # tty0 is the screen; ttyS0 is a serial port, and `tty` alone would match
-  # both — which is how the first version of this check passed a command line
+  # both, which is how the first version of this check passed a command line
   # naming only ttyS0 and warned about nothing.
   grep -qE '^tty[0-9]+([,[:space:]]|$)' <<<"$consoles" && return 0
 
@@ -310,7 +310,7 @@ kernel_warn_console_takeover() {
     warn "       console=${one}"
   done <<<"$consoles"
   warn "       the kernel prints to every console= it is given, so this one"
-  warn "       takes the framebuffer away — the initramfs asks for the LUKS"
+  warn "       takes the framebuffer away, the initramfs asks for the LUKS"
   warn "       passphrase where nobody is looking, and a machine that boots"
   warn "       correctly and says nothing looks exactly like one that hung"
   warn "       add the screen back by naming it too:"
@@ -333,7 +333,7 @@ kernel_dracut_modules() {
   # crypt, dm and lvm for anything encrypted; clevis and clevis-pin-tpm2 on top
   # for the TPM variant; crypt-gpg on top for the wrapped key file. Getting
   # this list wrong is the single most common way an encrypted Gentoo install
-  # fails to boot, and the symptom — a dracut shell with no root — names none
+  # fails to boot, and the symptom, a dracut shell with no root, names none
   # of the missing pieces.
   local crypt layout extra
   local -a mods=()
@@ -398,7 +398,7 @@ kernel_dracut_module_present() {
 kernel_check_dracut_modules() {
   # Stage 3 of validation (DESIGN.md §5): the value was legal at parse time and
   # available at pre-flight, but the package that provides it may still be
-  # missing here. Warns rather than fails — dracut itself is the authority, and
+  # missing here. Warns rather than fails, dracut itself is the authority, and
   # this runs before the packages of the variant have been emerged.
   local root="$1" module
   local -a wanted=() missing=()
@@ -408,7 +408,7 @@ kernel_check_dracut_modules() {
 
   # dracut is not in a stage3, so on a fresh target its module directory does
   # not exist and *every* module it provides is missing. This said so anyway,
-  # and ended on "the machine will not open its container" — on every
+  # and ended on "the machine will not open its container", on every
   # encrypted install, a minute before emerging the package that brings them
   # and building a correct initramfs. A warning nobody should act on is what
   # teaches an operator to skip the ones that matter, and this project has
@@ -472,7 +472,7 @@ kernel_initramfs_missing_modules() {
   read -r -a want <<<"$wanted"
 
   # lsinitrd comes from dracut, which is installed in the target and not on the
-  # live medium — so it is run in the target, exactly as step 95 does. Asking
+  # live medium, so it is run in the target, exactly as step 95 does. Asking
   # the host for it found nothing, said nothing, and let a stale initramfs
   # through: the check existed and never ran.
   local -a carried=()
@@ -499,13 +499,13 @@ kernel_report_crypt_module() {
   #
   # It asked `have lsinitrd` of the host and ran the host's copy. lsinitrd
   # comes from dracut, which is installed in the target and not on the live
-  # medium — kernel_initramfs_missing_modules says exactly that, forty lines
+  # medium, kernel_initramfs_missing_modules says exactly that, forty lines
   # up, and runs it in the target. On a medium without it the check was skipped
   # in silence.
   #
   # And it read an empty listing as "the module is absent". It is not: it is
   # "the image could not be read", which is what lsinitrd returns for a file
-  # another process is still writing — an initramfs being copied onto the ESP,
+  # another process is still writing, an initramfs being copied onto the ESP,
   # for instance. Watched on a musl install: the run warned that the crypt
   # module was missing from an image that carried it, as `lsinitrd --mod` said
   # plainly a minute later. Step 95 knows this one too: "'this file is not an
@@ -546,7 +546,7 @@ kernel_dracut_prune_modules() {
   #
   # dracut fails the entire initramfs when it is asked for a module it cannot
   # find, and that initramfs is built inside the emerge of the kernel. So a
-  # module named here and missing there does not degrade the machine — it stops
+  # module named here and missing there does not degrade the machine, it stops
   # the kernel from installing at all:
   #
   #   dist-kernel_install_kernel: die "Kernel install failed, please fix the
@@ -556,7 +556,7 @@ kernel_dracut_prune_modules() {
   # Gentoo repository. Letting that emerge fail was not enough; the module list
   # has to stop asking for what is not there.
   #
-  # Nothing is pruned while dracut itself is absent — that is the first write,
+  # Nothing is pruned while dracut itself is absent, that is the first write,
   # before any package is installed, and "not there yet" is not "not coming".
   # Args: $1 = target root, $2 = the module list. Prints what survives.
   local root="$1" module lost=0
@@ -578,7 +578,7 @@ kernel_dracut_prune_modules() {
       clevis | clevis-pin-tpm2)
         warn "dracut module ${module} is not in the target; leaving it out"
         warn "       app-crypt/clevis provides it, and it is not in the official"
-        warn "       Gentoo repository — the GURU overlay carries it"
+        warn "       Gentoo repository, the GURU overlay carries it"
         warn "       the machine boots and asks for the recovery passphrase;"
         warn "       step 75 says the same thing and how to seal it later"
         ;;
@@ -611,7 +611,7 @@ kernel_dracut_conf_body() {
   omit="$(kernel_dracut_omit)"
 
   cat <<EOF
-# gentoo-install — dracut configuration for the target system
+# gentoo-install, dracut configuration for the target system
 #
 # hostonly_cmdline="no" is the line that matters. Built from a live medium,
 # dracut otherwise bakes in the live medium's own kernel command line and the
@@ -631,7 +631,7 @@ EOF
 
   cat <<'EOF'
 
-# Conservative by default — each of these is off because turning it on costs
+# Conservative by default, each of these is off because turning it on costs
 # something named. Uncomment the one whose price is worth paying.
 #
 # A rescue shell in the initramfs, for when the container does not open. It
@@ -639,7 +639,7 @@ EOF
 #add_dracutmodules+=" rescue "
 #
 # Stop probing for software RAID and multipath at boot. Shaves a second or two
-# and removes a class of surprise — and breaks the boot outright if the root
+# and removes a class of surprise, and breaks the boot outright if the root
 # filesystem turns out to live on an md array this installer did not create.
 #kernel_cmdline+=" rd.md=0 rd.multipath=0 "
 EOF
@@ -705,14 +705,14 @@ kernel_write_dracut_conf() {
   local root="$1" conf="${1}/etc/dracut.conf.d/70-gentoo-install.conf" body
 
   # Only when dracut is what will build the image. A genkernel install used to
-  # get this file too, carrying add_dracutmodules and — the part with teeth — a
+  # get this file too, carrying add_dracutmodules and, the part with teeth, a
   # kernel_cmdline in genkernel's dialect:
   #
   #   kernel_cmdline="root=/dev/mapper/gi--vg9-root … dolvm crypt_root=UUID=…"
   #
   # dracut was not installed and the line was never read, which is why nobody
-  # noticed. Install dracut afterwards — switching to the distribution kernel
-  # on a later run, or pulling it in as a dependency — and it bakes that line
+  # noticed. Install dracut afterwards, switching to the distribution kernel
+  # on a later run, or pulling it in as a dependency, and it bakes that line
   # into its image: crypt_root= means nothing to dracut, rd.luks.uuid= is not
   # there, and the container is never opened. A configuration file for a tool
   # that is not here, written in the wrong dialect for the tool that is.
@@ -733,7 +733,7 @@ kernel_write_dracut_conf() {
   # write_validated, not write_file: dracut has no --check, but sourcing the
   # file back and reading the effective value across the whole directory
   # catches both a mangled line and a later file that overrides it. Content on
-  # stdin from a here-string, never from a pipe — the writers record the backup
+  # stdin from a here-string, never from a pipe, the writers record the backup
   # they took, and a subshell would take that record with it.
   write_validated "$conf" kernel_validate_dracut_conf "$conf" "$root" <<<"$body" || {
     err "the initramfs configuration was rejected and rolled back"
@@ -950,7 +950,7 @@ kernel_pkg_installed() {
   # sys-boot/grub also matches sys-boot/grub-themes-gentoo, so a machine with
   # only the theme installed answered "sys-boot/grub already installed", the
   # emerge was skipped, and step 80 died on "chroot: cannot execute
-  # grub-install: No such file or directory" — with the log one line above it
+  # grub-install: No such file or directory", with the log one line above it
   # saying grub was there. The same trap is waiting for sys-kernel/linux against
   # linux-firmware, and for anything else whose name is a prefix of a sibling's.
   # Args: $1 = target root, $2 = category/name.
@@ -974,8 +974,8 @@ kernel_write_package_use() {
   # A file of our own under package.use, so a rerun replaces its own work and
   # step 60's file is never touched. Args: $1 = target root, $2.. = lines.
   #
-  # The block accumulates. Seven places write it — this step twice, the kernel
-  # variant once, the boot variants four times — and write_block replaces what
+  # The block accumulates. Seven places write it, this step twice, the kernel
+  # variant once, the boot variants four times, and write_block replaces what
   # it finds, so each of them used to erase the last one's lines. That was
   # harmless while no two of them named the same package, and fatal the moment
   # two did: this step asks sys-apps/systemd for cryptsetup so the initramfs
@@ -986,7 +986,7 @@ kernel_write_package_use() {
   #   [ebuild   R] sys-apps/systemd USE="… cryptsetup* … -boot* …"
   #
   # So what is already in the block is kept, the new lines are added after it,
-  # and a line that is already there is not repeated — which also makes a
+  # and a line that is already there is not repeated, which also makes a
   # second run of the same step a no-op rather than a growing file.
   local root="$1"
   shift
@@ -1009,7 +1009,7 @@ kernel_write_package_use() {
 
 kernel_ensure_lvm_tools() {
   # dracut's lvm module needs the lvm binary, and sys-fs/lvm2 does not install
-  # one unless it is built with USE=lvm — without the flag the package is
+  # one unless it is built with USE=lvm, without the flag the package is
   # device-mapper and nothing else.
   #
   # cryptsetup pulls sys-fs/lvm2 in as a dependency, so it is present and looks
@@ -1019,7 +1019,7 @@ kernel_ensure_lvm_tools() {
   #   ERROR: Installing 6.18.48-gentoo-dist-bin failed
   #
   # which fails the initramfs, which fails the kernel's own install phase, which
-  # fails step 70 — and the operator is left with a partitioned disk, a stage3,
+  # fails step 70, and the operator is left with a partitioned disk, a stage3,
   # no kernel and a message about a dracut module. Every LVM install with the
   # distribution kernel hit this; it is why an LVM layout had never booted.
   # Args: $1 = target root.
@@ -1029,7 +1029,7 @@ kernel_ensure_lvm_tools() {
 
   kernel_write_package_use "$root" \
     "# dracut builds an lvm module for an LVM root, and that module needs the" \
-    "# lvm binary itself — sys-fs/lvm2 installs device-mapper and no more" \
+    "# lvm binary itself, sys-fs/lvm2 installs device-mapper and no more" \
     "# without this flag." \
     "sys-fs/lvm2 lvm" || return 1
 
@@ -1038,7 +1038,7 @@ kernel_ensure_lvm_tools() {
     return 0
   fi
 
-  # Already there — as a dependency of cryptsetup, most likely, and therefore
+  # Already there, as a dependency of cryptsetup, most likely, and therefore
   # without the flag. --noreplace would leave it exactly as it is, so this is
   # the one case that has to ask for a rebuild.
   log "sys-fs/lvm2 is installed; rebuilding it if the lvm flag is new"
@@ -1059,7 +1059,7 @@ kernel_ensure_crypt_packages() {
   #
   # Two lists, and the split is the point. `want` is what the machine needs to
   # open its container at all; without it there is no reason to build a kernel.
-  # `optional` is what seals a slot to the TPM afterwards, in step 75 — useful,
+  # `optional` is what seals a slot to the TPM afterwards, in step 75, useful,
   # and not worth a kernel.
   #
   # That distinction was learned in one run. app-crypt/clevis is not in the
@@ -1067,7 +1067,7 @@ kernel_ensure_crypt_packages() {
   # no ebuilds to satisfy app-crypt/clevis", this function returned non-zero,
   # step 70 failed, and with it went the kernel, the bootloader and the final
   # verification. The machine was left unbootable because an optional helper was
-  # unavailable — while the container it was for opened perfectly well with the
+  # unavailable, while the container it was for opened perfectly well with the
   # recovery passphrase.
   # Args: $1 = target root.
   local root="$1" crypt
@@ -1078,7 +1078,7 @@ kernel_ensure_crypt_packages() {
   # dracut only where dracut is what builds the image. genkernel builds its own
   # initramfs and reads none of dracut's configuration, so pulling dracut into
   # a genkernel target installs a second initramfs generator the machine will
-  # never run — and leaves the newer of two tools on disk to be picked up by
+  # never run, and leaves the newer of two tools on disk to be picked up by
   # whatever runs next.
   if [[ "$(kernel_initramfs_generator)" == "dracut" ]]; then
     initramfs_pkg=(sys-kernel/dracut)
@@ -1097,7 +1097,7 @@ kernel_ensure_crypt_packages() {
       want=(sys-fs/cryptsetup "${initramfs_pkg[@]}")
       optional=(app-crypt/clevis app-crypt/tpm2-tss)
       # dracut, not tpm2. The flag list of the only clevis ebuild that exists
-      # for Gentoo — app-crypt/clevis in GURU — is
+      # for Gentoo, app-crypt/clevis in GURU, is
       #
       #   IUSE="dracut pkcs11 test tpm1 udisks"
       #
@@ -1110,7 +1110,7 @@ kernel_ensure_crypt_packages() {
       #
       # and builds an initramfs with no way to reach the TPM. The sealing then
       # works, is proved, and the machine still asks for the passphrase at
-      # every boot — which is the failure this project exists to not ship.
+      # every boot, which is the failure this project exists to not ship.
       # The tpm2 pin itself comes from app-crypt/tpm2-tools, pulled in as a
       # dependency.
       use=("app-crypt/clevis dracut")
@@ -1131,7 +1131,7 @@ kernel_ensure_crypt_packages() {
   #
   # and the machine waited there for ever. In that target USE carried boot and
   # not cryptsetup, /usr/lib/systemd/systemd-cryptsetup was absent and so was
-  # systemd-cryptsetup@.service — while step 95 had reported five checks clear,
+  # systemd-cryptsetup@.service, while step 95 had reported five checks clear,
   # including "Initramfs … crypt dm", because the dracut *modules* were all
   # there. The modules were never the missing piece.
   if [[ "$(target_init)" == "systemd" ]] \
@@ -1173,7 +1173,7 @@ kernel_ensure_crypt_packages() {
       # A package the initramfs is built out of has just been rebuilt, and the
       # image on disk was made before it. Nothing downstream notices: the
       # kernel is installed, /boot holds an image, and this step skips the
-      # build. Measured on a systemd target — sys-apps/systemd came back with
+      # build. Measured on a systemd target, sys-apps/systemd came back with
       # USE=cryptsetup at 10:16 and /boot/initramfs-….img was still the one
       # from 09:48, without the systemd-cryptsetup dracut module in it, which
       # is the module that opens the container. The image has to be made again
@@ -1194,7 +1194,7 @@ _kernel_warn_no_sealing() {
   # reason is known: emerge has just printed it.
   # Args: $1 = the packages that would not merge.
   warn "the TPM sealing helpers would not merge: $1"
-  warn "       app-crypt/clevis is not in the official Gentoo repository — the"
+  warn "       app-crypt/clevis is not in the official Gentoo repository, the"
   warn "       GURU overlay carries it, and there it is unstable-keyworded:"
   warn "         app-crypt/clevis-23-r1::guru (masked by: ~amd64 keyword)"
   warn "       so it takes both steps, in the target:"

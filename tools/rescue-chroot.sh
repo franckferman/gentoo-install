@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — enter a machine that is already open and mounted
+# gentoo-install, enter a machine that is already open and mounted
 # ----------------------------------------------------------------------------
 # Binds /dev, /sys, /proc and /run into a tree that luks-open.sh has already
 # mounted, then chroots into it to repair the system. It mounts no storage and
@@ -448,7 +448,7 @@ do_enter() {
   # A rescue is not always somebody at a keyboard: it is also a line in a
   # recovery script, or a check run over ssh against a machine that will not
   # boot. Without this the only way to run one thing inside was to bypass the
-  # tool — prepare, then chroot by hand — which is the sequence the tool exists
+  # tool, prepare, then chroot by hand, which is the sequence the tool exists
   # to get right.
   local status=0
   if ((${#RUN_ARGV[@]} > 0)); then

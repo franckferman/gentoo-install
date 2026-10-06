@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — the CPU governor for the duration of the build
+# gentoo-install, the CPU governor for the duration of the build
 # ----------------------------------------------------------------------------
 # A Gentoo install is one long compile. The machine doing it is usually a live
 # medium, whose governor nobody chose: most of them boot on `powersave` or
@@ -9,7 +9,7 @@
 # duration is what the handbook-following operator does by hand.
 #
 # Two rules shape this file. What it changes belongs to the machine running the
-# installer, not to the target — so it is announced, recorded and put back.
+# installer, not to the target, so it is announced, recorded and put back.
 # And it is put back from three places: step 95, cleanup() on any exit, and the
 # state journal, which is the only one that survives a machine losing power in
 # the middle of stage 3.
@@ -37,7 +37,7 @@ cpu_init_defaults() {
 }
 
 cpu_governor_files() {
-  # One path per line, empty when this machine exposes no cpufreq at all —
+  # One path per line, empty when this machine exposes no cpufreq at all -
   # which is what a VM without a cpufreq driver looks like, and is not an
   # error.
   local f
@@ -117,7 +117,7 @@ cpu_apply_governor() {
 
   # Recorded after the change and not before it: a journal entry naming a
   # governor that was never left is a restore that undoes nothing on the next
-  # run. Both places, because they answer different failures — the variable
+  # run. Both places, because they answer different failures, the variable
   # covers a Ctrl-C, the journal covers a machine that lost power.
   _GI_CPU_GOVERNOR_BEFORE="$now"
   # Guarded on STATE_FILE the way step 95 guards its own writes: state_set
@@ -134,7 +134,7 @@ _cpu_forget_record() {
   # The journal entry means "this run turned the governor up, and here is what
   # it was". Once it is back, that claim is false, and the journal outlives the
   # run: a later one reaching step 95 read it and set the machine back to the
-  # governor of the day of the install — undoing, in silence, a choice the
+  # governor of the day of the install, undoing, in silence, a choice the
   # operator had made since. A record of something that has been undone is not
   # a record, it is a trap.
   #
@@ -164,8 +164,8 @@ cpu_restore_governor() {
     done
   fi
 
-  # Read back before forgetting. The writes above are silent on failure — a
-  # governor can be refused by the driver — and dropping the record then would
+  # Read back before forgetting. The writes above are silent on failure, a
+  # governor can be refused by the driver, and dropping the record then would
   # lose the only note of what this machine is owed. A record kept is a job a
   # later run can finish; a record dropped is a machine left turned up.
   if [[ "$(cpu_governor_now)" != "$back" ]]; then

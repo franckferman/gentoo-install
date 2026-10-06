@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — save, check and restore the LUKS2 header
+# gentoo-install, save, check and restore the LUKS2 header
 # ----------------------------------------------------------------------------
 # The header carries every keyslot, and a header lost is a disk lost even with
 # the passphrase, the key file and a working TPM in hand. 'backup' copies it
@@ -43,8 +43,8 @@ init_err_log() {
   # replace with a symlink before this runs, and these tools are run as root:
   # the `: >"$ERR_LOG"` further down then truncates whatever it points at, and
   # the chmod beside it changes that file's mode. The installer learned this
-  # one the hard way — `--log-file /dev/null` under sudo reached
-  # `chmod 0600 /dev/null` and left the machine without a working shell — and
+  # one the hard way, `--log-file /dev/null` under sudo reached
+  # `chmod 0600 /dev/null` and left the machine without a working shell, and
   # the tools never did.
   #
   # rm unlinks the symlink itself and never follows it. The create that

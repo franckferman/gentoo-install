@@ -1,7 +1,7 @@
 #!/usr/bin/env bats
 # The ten rescue tools, as a set.
 #
-# They are deliberately standalone — none of them sources lib/, so any one can be
+# They are deliberately standalone, none of them sources lib/, so any one can be
 # copied alone onto a USB stick and run on a machine that no longer boots. That
 # independence is the point, and it is also why nothing was checking them: the
 # suite loads the installer, and the tools share none of it.
@@ -71,7 +71,7 @@ gi_tools() {
 }
 
 @test "no tool writes to stdout while refusing" {
-  # stdout carries values — a device name, a UUID, a slot number — and a caller
+  # stdout carries values, a device name, a UUID, a slot number, and a caller
   # reads it through $( ). A diagnostic printed there becomes part of whatever
   # the caller thought it was reading.
   local tool bytes failures=""
@@ -90,7 +90,7 @@ gi_tools() {
 @test "every tool that writes a secret to disk puts it on a tmpfs, under a trap" {
   # A decrypted key in a temporary file is the one thing these tools must not
   # leave behind. secure_tmpdir() asks the filesystem which directory is in RAM
-  # rather than assuming /tmp is — inside a chroot it usually is not — and a
+  # rather than assuming /tmp is, inside a chroot it usually is not, and a
   # trap removes the file however the tool ends.
   local tool failures="" mktemps
   while read -r tool; do
@@ -116,7 +116,7 @@ gi_tools() {
 @test "a tool that documents a -- command mode actually parses --" {
   # rescue-chroot.sh enter -- CMD runs one command inside the rescued system
   # instead of an interactive shell. Before it existed the only way to run one
-  # thing inside was to bypass the tool — prepare, then chroot by hand — which
+  # thing inside was to bypass the tool, prepare, then chroot by hand, which
   # is the sequence the tool exists to get right, and a recovery script or an
   # ssh check has nobody at a keyboard to type into a shell.
   #
@@ -136,8 +136,8 @@ gi_tools() {
 @test "a tool that takes --root says which paths it really looked at" {
   # key-backup.sh printed its bare candidates when it found nothing:
   #   Looked in: /boot/efi/luks-key.gpg
-  # while it had actually searched <root>/boot/efi/luks-key.gpg. From a LiveCD —
-  # the case --root exists for — that reads as though --root had been ignored,
+  # while it had actually searched <root>/boot/efi/luks-key.gpg. From a LiveCD -
+  # the case --root exists for, that reads as though --root had been ignored,
   # and it sent this session hunting a bug that was not there. An operator
   # looking for a missing key has to be told where it was really looked for.
   local dir out
@@ -177,7 +177,7 @@ gi_tools() {
 @test "an fstab that names nothing usable is reported as naming nothing" {
   # luks-open.sh mounts what the machine's own fstab names, and falls back to
   # the volume names only when that gives nothing. It used to test whether the
-  # file existed — and a stage3 ships an /etc/fstab whose every line is a
+  # file existed, and a stage3 ships an /etc/fstab whose every line is a
   # comment. So a rescue of a half-installed machine mounted / and stopped:
   # no /var, which is where the ebuild repository lives, and an emerge in that
   # chroot then built against a repository that was not there.
@@ -222,7 +222,7 @@ gi_tools() {
 
 @test "a reseal reproduces the policy in force, not this script's default" {
   # tpm-reseal.sh read the binding, printed it, and then resealed with its own
-  # default — pcr_ids 0,2,3,6. A machine installed with another set of
+  # default, pcr_ids 0,2,3,6. A machine installed with another set of
   # registers, or with an RSA key instead of ECC, came back from a reseal bound
   # to something its operator never chose, with the old configuration printed
   # two lines above the new one.
@@ -268,7 +268,7 @@ gi_tools() {
   # gentoo-install: a conventional /etc/efikeys, and a configuration file
   # belonging to another tool entirely. So a machine installed and signed by
   # this project reached "No Secure Boot signing pair found", having been asked
-  # about two files it never creates — while its own journal, on that same
+  # about two files it never creates, while its own journal, on that same
   # disk, recorded what step 80 used.
   local root
   root="$(gi_tmp)/signed"
@@ -296,8 +296,8 @@ gi_tools() {
 }
 
 @test "step 80 records the key's path, not only the certificate's" {
-  # The journal refuses a key named *_key outright — boot.secureboot_key would
-  # have died on the spot — so recording only the certificate looked complete
+  # The journal refuses a key named *_key outright, boot.secureboot_key would
+  # have died on the spot, so recording only the certificate looked complete
   # and left the machine with half a pair. The path, never the key, exactly as
   # crypt.keyfile does it.
   grep -q 'state_set boot.secureboot_keyfile' "${GI_ROOT}/steps/80_boot.sh"
@@ -314,8 +314,8 @@ gi_tools() {
 
 @test "key-backup composes the key's path from the two journal entries" {
   # Neither entry is enough on its own. crypt.keyfile is what the initramfs is
-  # told, and that path is relative to the root of the filesystem carrying it —
-  # rd.luks.key names it that way — while disk.esp_mount says where that
+  # told, and that path is relative to the root of the filesystem carrying it -
+  # rd.luks.key names it that way, while disk.esp_mount says where that
   # filesystem is mounted in the installed system. A key recorded as
   # /efi/luks-key.gpg with an ESP at /boot is /boot/efi/luks-key.gpg to anything
   # walking the tree, and reading either entry alone gives a path that is not
@@ -424,7 +424,7 @@ gi_tools() {
 }
 
 @test "the diagnostic looks for the ESP where this installer mounts it" {
-  # luks-check.sh tested /boot/efi, hardcoded — the layout of the machine this
+  # luks-check.sh tested /boot/efi, hardcoded, the layout of the machine this
   # tooling grew up on. gentoo-install mounts the ESP at /boot, so on a machine
   # it installed the tool said "the ESP is not mounted, cannot look for the key"
   # about a filesystem that had been mounted all along, one directory away.
@@ -498,7 +498,7 @@ gi_tools() {
   # that unlocks itself, a tang pin for the one that asks the network. The
   # guard in luks-addkey read `head -n 1`, so with two bindings
   # `remove --slot <the second>` killed the keyslot and left its token behind,
-  # pointing at a slot that no longer exists — which is what the refusal it
+  # pointing at a slot that no longer exists, which is what the refusal it
   # printed for the first one says it prevents.
   run bash -c '
     eval "$(sed -n "/^clevis_slots()/,/^}/p" "$1/tools/luks-addkey.sh")"
@@ -555,7 +555,7 @@ gi_tools() {
 }
 
 @test "the new passphrase is refused on the ESP this installer mounts" {
-  # luks-addkey refused "/boot/efi" anywhere in the path — the layout of the
+  # luks-addkey refused "/boot/efi" anywhere in the path, the layout of the
   # machine this tooling grew up on. gentoo-install mounts the ESP at /boot,
   # so on a machine it had installed the refusal never fired and
   # `--gen --pass-out /boot/pw` wrote the passphrase onto the partition the
@@ -611,7 +611,7 @@ gi_tools() {
 
 @test "no tool writes its error log through a symlink someone left in /tmp" {
   # Every tool kept its stderr in a fixed name under /tmp, truncated it with
-  # `: >"$ERR_LOG"` and chmod'd it — as root, on the path an unprivileged
+  # `: >"$ERR_LOG"` and chmod'd it, as root, on the path an unprivileged
   # local user can replace with a symlink beforehand. That is arbitrary file
   # truncation, the same shape as the incident tests/mode_guard.bats was
   # written for, in ten scripts that tell the operator to run them under sudo.
@@ -665,8 +665,8 @@ gi_tools() {
 }
 
 @test "a snapshot into a named directory needs no privilege" {
-  # do_snapshot already answered the unprivileged case — "Not writable: ...
-  # Point --dir at a directory this account can write" — and check_root ended
+  # do_snapshot already answered the unprivileged case, "Not writable: ...
+  # Point --dir at a directory this account can write", and check_root ended
   # the run before that sentence could be printed, so the flag it advertises
   # could not be used. Root stays required for the system directory.
   grep -q '\[\[ "$SNAP_DIR_GIVEN" == "true" \]\] || check_root' \

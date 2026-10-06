@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — bats helper: repository paths, fixtures and shared probes
+# gentoo-install, bats helper: repository paths, fixtures and shared probes
 # ----------------------------------------------------------------------------
 # Sourced by every suite under tests/. It defines functions and touches nothing
 # outside $BATS_TMPDIR, so loading it has no effect on the machine running the
 # tests.
 #
-# Two rules shape everything here. The installer is sourceable — its last lines
-# run main() only when it is executed — so a test can call parse_step_selection
+# Two rules shape everything here. The installer is sourceable, its last lines
+# run main() only when it is executed, so a test can call parse_step_selection
 # or target_fact directly instead of asserting against a whole run's output.
 # And stdout is reserved for values (DESIGN.md §3), so every capture keeps
 # stdout and stderr apart: a test that merged them could not tell a returned
@@ -97,8 +97,8 @@ gi_enum_comments() {
   #
   #     set_default bootloader "grub" # grub|efistub|systemd-boot
   #
-  # The rule is the one a human reader applies — the first word of the comment
-  # contains a pipe — so a declaration a reader would call an enumeration is one
+  # The rule is the one a human reader applies, the first word of the comment
+  # contains a pipe, so a declaration a reader would call an enumeration is one
   # this function reports, whatever the prose that follows on the same line.
   local file
   while IFS= read -r file; do

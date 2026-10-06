@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — step 50: mount the pseudo-filesystems and enter the chroot
+# gentoo-install, step 50: mount the pseudo-filesystems and enter the chroot
 # ----------------------------------------------------------------------------
 # Turns the unpacked stage3 under the target root into something commands can
 # run in: /proc, /sys, /dev (with pts and shm), /run and the EFI system
@@ -40,9 +40,9 @@ _step50_reattach() {
   # Mount the tree the recorded plan describes, when it is not mounted.
   #
   # Only step 20 ever mounted the target, and the run releases everything it
-  # mounted when it ends. So the second invocation of this installer — a
+  # mounted when it ends. So the second invocation of this installer, a
   # --resume after an interruption, a --steps 70,80 to finish a job, the exact
-  # sequence step 95 prints when it fails — arrived at an empty /mnt/gentoo and
+  # sequence step 95 prints when it fails, arrived at an empty /mnt/gentoo and
   # went on to mount /proc and /dev over nothing. The way back in was to reach
   # for tools/luks-open.sh, which is a rescue tool, for the ordinary case of
   # picking up where the last run stopped.
@@ -67,7 +67,7 @@ _step50_reattach() {
   log "${root} is not mounted; the plan step 20 recorded says what belongs there"
 
   # A plan naming the disk this machine booted from is a plan from another life
-  # — a stale state directory, most often — and acting on it would activate a
+  #, a stale state directory, most often, and acting on it would activate a
   # volume group and mount a running system's filesystems under /mnt/gentoo.
   #
   # The predicate is disk_target_carries_this_system and deliberately not
@@ -75,7 +75,7 @@ _step50_reattach() {
   # answers it the other way round: writing an NVRAM entry for the disk you
   # booted from is the normal case, and mounting that same disk's tree is the
   # one to refuse. The first version of this guard used it, and the test that
-  # covered it stubbed the predicate — so the stub agreed with the mistake and
+  # covered it stubbed the predicate, so the stub agreed with the mistake and
   # the test passed.
   if [[ -n "$device" ]] && disk_target_carries_this_system "$device"; then
     err "the recorded plan describes ${device}, which is this machine's own disk"
@@ -85,7 +85,7 @@ _step50_reattach() {
     return 1
   fi
 
-  # The journal decides here, not the settings — this step exists for the
+  # The journal decides here, not the settings, this step exists for the
   # second invocation, and the second invocation is the one launched without
   # the configuration file that named the container. target_fact's own comment
   # says why: a *default* loses to the record of what was done, because

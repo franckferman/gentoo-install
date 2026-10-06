@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — crypt variant: luks-tpm
+# gentoo-install, crypt variant: luks-tpm
 # ----------------------------------------------------------------------------
 # LUKS2 sealed to the TPM with clevis: the machine unlocks itself as long as
 # the firmware measures the same as it did on the day of the sealing.
 #
 # Two things are not negotiable here, and both were paid for on real machines.
-# A recovery passphrase goes into its own keyslot, always — a TPM that stops
+# A recovery passphrase goes into its own keyslot, always, a TPM that stops
 # releasing the key after a BIOS update is a documented incident, and without
 # a second slot it is a rebuild. And the sealing is exercised before it is
 # reported: `clevis luks list` shows the token exactly the same way whether the
@@ -20,15 +20,15 @@
 #            not have: cryptsetup, and that is all.
 #   step 75  seals a second slot to the TPM, from inside the target.
 #
-# It was one half until a test run on install-amd64-minimal.iso — the medium
-# the Gentoo handbook tells everyone to boot — stopped at step 30 because that
+# It was one half until a test run on install-amd64-minimal.iso, the medium
+# the Gentoo handbook tells everyone to boot, stopped at step 30 because that
 # ISO ships no clevis, no jose and no tpm2-tools, and cannot install them: it
 # carries no ebuild repository. The refusal even said so, and said it was the
 # target that needed them. A variant unusable on the standard medium is a
 # variant that does not work.
 #
-# So the binding happens where clevis is already going to be installed — step
-# 70 puts it in the target for the initramfs — and with the very binaries that
+# So the binding happens where clevis is already going to be installed, step
+# 70 puts it in the target for the initramfs, and with the very binaries that
 # have to release the key at every boot afterwards. That makes the proof
 # stronger, not weaker: the version that seals is the version that unseals.
 # The PCRs bound here (0, 2, 3, 6) measure the firmware and its option ROMs,
@@ -57,7 +57,7 @@ crypt_variant_requires() {
 }
 
 _lt_refuse_no_clevis() {
-  # Raised by the seal, about the target — never about the live medium, which
+  # Raised by the seal, about the target, never about the live medium, which
   # is not asked to have any of this.
   err "the target has no clevis, and the sealing cannot happen without it"
   err "       clevis luks bind is what seals the key into the TPM; there is"
@@ -94,7 +94,7 @@ _lt_refuse_no_tpm() {
 _lt_refuse_no_recovery() {
   err "crypt_recovery = no, and luks-tpm will not run that way"
   err "       the TPM is the only thing releasing the key, and it stops doing"
-  err "       so on a BIOS update, a firmware setting, a moved disk — none of"
+  err "       so on a BIOS update, a firmware setting, a moved disk, none of"
   err "       which is a fault, all of which are ordinary"
   err "       a machine sealed with no second keyslot is a machine one flash"
   err "       away from a rebuild; the recovery passphrase is the condition"
@@ -111,7 +111,7 @@ crypt_variant_check() {
   fi
 
   # The chip, and only the chip. clevis, jose and the tpm2 helpers are asked
-  # for in step 75, of the target, because that is where they run — the live
+  # for in step 75, of the target, because that is where they run, the live
   # medium is never required to carry them.
   if ! crypt_tpm_present; then
     _lt_refuse_no_tpm
@@ -125,7 +125,7 @@ crypt_variant_check() {
   # who enables the overlay between step 30 and step 75 gets both.
   warn "app-crypt/clevis is not in the official Gentoo repository"
   warn "       the sealing in step 75 needs it in the target, from GURU, where"
-  warn "       it is also unstable-keyworded — so it takes two steps there:"
+  warn "       it is also unstable-keyworded, so it takes two steps there:"
   warn "         eselect repository enable guru && emaint sync -r guru"
   warn "         echo '*/*::guru ~amd64' >> /etc/portage/package.accept_keywords/guru"
   warn "       without it this run ends with a working encrypted machine that"
@@ -150,7 +150,7 @@ crypt_variant_show() {
   log "$(printf '  device    %s' "$dev")"
   log "$(printf '  container LUKS2 %s, %s bits, %s' \
     "${CFG[crypt_cipher]}" "${CFG[crypt_key_size]}" "${CFG[crypt_pbkdf]}")"
-  log "$(printf '  slot %-3s  recovery passphrase — the human way in, never' \
+  log "$(printf '  slot %-3s  recovery passphrase, the human way in, never' \
     "${CFG[crypt_primary_slot]}")"
   log "            touched by clevis, so a reseal can never remove it"
   log "$(printf '  slot %-3s  a key clevis draws for itself and seals to the TPM' \
@@ -196,9 +196,9 @@ crypt_variant_apply() {
     # What the journal already says about the TPM slot, and nothing invented.
     #
     # This asserted crypt_tpm_slot outright, and it was wrong in both
-    # directions. On a machine where step 75 never succeeded — no TPM in the
+    # directions. On a machine where step 75 never succeeded, no TPM in the
     # target, clevis absent, a sealing the chip refused, all of which this
-    # project has hit — a --resume wrote into the journal that the TPM opens
+    # project has hit, a --resume wrote into the journal that the TPM opens
     # this container. And where the sealing did succeed, clevis may have taken
     # another slot: it picks the first free one when the one asked for is busy,
     # as crypt_variant_seal says a few lines down while reading the real slot
@@ -246,7 +246,7 @@ crypt_variant_apply() {
 
   # The key stays: step 75 needs it to prove to the header that it may write
   # a second slot. It is a mode-600 file on a tmpfs, registered for the trap,
-  # and the run removes it on every exit path — including the ones where the
+  # and the run removes it on every exit path, including the ones where the
   # sealing never happens.
   crypt_hold_key "$_LT_KEY_RECOVERY"
 
@@ -270,7 +270,7 @@ crypt_variant_verify() {
 
   # apply() proved the recovery passphrase against the container it had just
   # made with it, and recorded that. It is the only credential that exists at
-  # this point, and saying more here — before the TPM has released anything —
+  # this point, and saying more here, before the TPM has released anything -
   # would be the kind of verdict this project was written against.
   crypt_require_ways_in 1 \
     "a container with no proved credential is a container nobody opens" || return 1
@@ -283,7 +283,7 @@ crypt_variant_verify() {
 }
 
 # --------------------------------------------------------------------------- #
-#  Step 75 — the sealing, inside the target                                   #
+#  Step 75, the sealing, inside the target                                   #
 # --------------------------------------------------------------------------- #
 _LT_SEAL_KEY=""
 
@@ -291,7 +291,7 @@ _lt_seal_key() {
   # A key file that opens the container, left in _LT_SEAL_KEY.
   #
   # Held from step 30 in an ordinary run; asked for again when this step runs
-  # on its own — after a resume, or deliberately, to seal a machine installed
+  # on its own, after a resume, or deliberately, to seal a machine installed
   # earlier. Either way it is proved against the header before clevis is given
   # it: binding with a key that opens nothing writes a slot nobody can reach.
   #
@@ -338,7 +338,7 @@ _lt_seal_requires() {
     warn "jose is not in the target; clevis needs it to build its JWE"
     warn "       in the target: emerge --ask app-crypt/jose"
   fi
-  # The chip is the machine's, not the target's, and /dev is bound in — so the
+  # The chip is the machine's, not the target's, and /dev is bound in, so the
   # question is the same on both sides, and asking it here gives the better
   # message.
   if ! crypt_tpm_present; then
@@ -378,7 +378,7 @@ crypt_variant_seal() {
     if ! crypt_clevis_bind "$dev" "$CRYPT_KEY_IN_TARGET" "$slot"; then
       err "clevis could not bind ${dev} to the TPM"
       err "       the container exists and the recovery passphrase opens it,"
-      err "       proved a moment ago, so this machine boots — it will ask"
+      err "       proved a moment ago, so this machine boots, it will ask"
       err "       to retry by hand, once the cause is understood, from inside"
       err "       the target:"
       err "         clevis luks bind -k FILE -s ${slot} -d ${dev} tpm2 '$(crypt_pcr_policy)'"
@@ -403,7 +403,7 @@ crypt_variant_seal() {
     err "       the machine will ask for the recovery passphrase at every boot"
     return 1
   fi
-  log "a tpm2 token is present — which proves a token exists, and nothing more"
+  log "a tpm2 token is present, which proves a token exists, and nothing more"
 
   log "asking the TPM to release what was just sealed"
   if ! crypt_clevis_verify_seal "$dev" "$slot"; then

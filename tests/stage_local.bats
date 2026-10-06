@@ -63,8 +63,8 @@ load helper
 }
 
 @test "the disk plan mounts where the rest of the run builds" {
-  # Two settings named the same directory — disk_root for step 20, root for
-  # steps 40 to 95 — and agreed only until one of them was set.
+  # Two settings named the same directory, disk_root for step 20, root for
+  # steps 40 to 95, and agreed only until one of them was set.
   gi_bash 'CFG[root]=/mnt/elsewhere; disk_mount_root'
   [ "$status" -eq 0 ]
   [ "$output" = "/mnt/elsewhere" ]
@@ -78,7 +78,7 @@ load helper
 @test "the stage refuses a root the disk plan did not mount" {
   # The guard exists because 1.3 GB of stage3 once landed on the installer's
   # own disk. It used to bite only when the planned mountpoint was the very
-  # path about to be written, so two roots that disagreed walked past it —
+  # path about to be written, so two roots that disagreed walked past it -
   # and nothing is mounted on that root either.
   local dir
   dir="$(gi_tmp)"
@@ -100,8 +100,8 @@ load helper
 }
 
 @test "the wget fallback tells a 404 from a 503 and from a broken network" {
-  # wget's exit status separates them — 8 is "the server answered with an
-  # error", 4 is a network failure — and the code inside that answer decides.
+  # wget's exit status separates them, 8 is "the server answered with an
+  # error", 4 is a network failure, and the code inside that answer decides.
   # This used to grep wget's words for "404 ", which --quiet had silenced and
   # which a French locale writes with a non-breaking space; every 404 on a
   # wget-only machine came out transient and was retried, and the message
@@ -152,7 +152,7 @@ load helper
 # --------------------------------------------------------------------------- #
 # The catalogue path journals stage.verified and step 95 prints it back on the
 # closing screen. This path said "nothing verified this archive" once, hours
-# earlier, and then had nothing to show — so the recap of a --stage-file
+# earlier, and then had nothing to show, so the recap of a --stage-file
 # install was silent about the archive it had installed and silent about what,
 # if anything, had checked it. A --resume never saw the warning at all.
 

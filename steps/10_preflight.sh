@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — step 10: pre-flight, eleven checks that change nothing
+# gentoo-install, step 10: pre-flight, eleven checks that change nothing
 # ----------------------------------------------------------------------------
 # Runs before anything else and writes to nothing but the state journal. Each
-# check ends in one of four verdicts — PASS, WARN, FAIL, SKIP — followed by why
+# check ends in one of four verdicts, PASS, WARN, FAIL, SKIP, followed by why
 # it says so and by the exact command that fixes it, so that an operator never
 # has to leave this screen to make the next run pass.
 #
 # No check aborts the run on its own: an operator preparing an install wants
 # the whole list in one pass, not one refusal per attempt. The aggregate at the
-# bottom decides — a FAIL stops, a WARN asks. --force lifts the question a WARN
+# bottom decides, a FAIL stops, a WARN asks. --force lifts the question a WARN
 # asks; nothing lifts a FAIL, because a FAIL is a proof that failed.
 #
 # Usage:  sourced by gentoo-install.sh, which calls step_10_preflight()
@@ -90,7 +90,7 @@ _pf_verdict() {
   esac
   printf '  %2d/%2d  %s[%s]%s %-24s %s\n' \
     "$_PF_INDEX" "$_PF_TOTAL" "$colour" "$status" "$C_0" "$title" "$detail" >&2
-  _journal "[${status}]" "preflight ${key}: ${title} — ${detail}"
+  _journal "[${status}]" "preflight ${key}: ${title}, ${detail}"
 }
 
 _pf_note() {
@@ -201,7 +201,7 @@ _pf_meminfo_kb() {
 }
 
 _pf_wants_crypt() {
-  # `crypt` and nothing else. This asked for `encrypt` and `luks` beside it —
+  # `crypt` and nothing else. This asked for `encrypt` and `luks` beside it -
   # two names no setting has ever had. They cost nothing here, because the real
   # name led the list; the same habit two functions down cost a whole check.
   local value
@@ -211,8 +211,8 @@ _pf_wants_crypt() {
 
 _pf_wants_tpm() {
   # The variant names the binding: luks-tpm is the one that seals to a TPM.
-  # There is no separate on/off setting, and the three this used to try first —
-  # crypt_tpm, tpm, tpm2 — are declared by nothing.
+  # There is no separate on/off setting, and the three this used to try first -
+  # crypt_tpm, tpm, tpm2, are declared by nothing.
   case "$(_pf_cfg_first crypt 2>/dev/null || true)" in
     *tpm*) return 0 ;;
   esac
@@ -220,7 +220,7 @@ _pf_wants_tpm() {
 }
 
 # --------------------------------------------------------------------------- #
-#  1 — privileges                                                             #
+#  1, privileges                                                             #
 # --------------------------------------------------------------------------- #
 _pf_check_root() {
   local uid="${EUID:-$(id -u)}"
@@ -242,7 +242,7 @@ _pf_check_root() {
 }
 
 # --------------------------------------------------------------------------- #
-#  2 — firmware: this is what decides which bootloaders exist                 #
+#  2, firmware: this is what decides which bootloaders exist                 #
 # --------------------------------------------------------------------------- #
 _pf_check_firmware() {
   local size=""
@@ -289,7 +289,7 @@ _pf_check_firmware() {
 }
 
 # --------------------------------------------------------------------------- #
-#  3 — architecture                                                           #
+#  3, architecture                                                           #
 # --------------------------------------------------------------------------- #
 _pf_host_arch() {
   case "$(uname -m)" in
@@ -331,7 +331,7 @@ _pf_check_arch() {
 }
 
 # --------------------------------------------------------------------------- #
-#  4 — tools, each with the package that carries it                           #
+#  4, tools, each with the package that carries it                           #
 # --------------------------------------------------------------------------- #
 _pf_required_tools() {
   # Always needed, whatever the configuration.
@@ -348,7 +348,7 @@ _pf_required_tools() {
   fi
 
   # disk_filesystem, which is what the setting is called. This asked for fs,
-  # filesystem and root_fs — three names nothing declares — so the answer was
+  # filesystem and root_fs, three names nothing declares, so the answer was
   # always the ext4 fallback and mkfs.btrfs, mkfs.xfs and mkfs.f2fs were never
   # required. A btrfs install on a medium without btrfs-progs got a green
   # "Required tools: N present" from the one step whose whole job is to say so
@@ -406,7 +406,7 @@ _pf_check_tools() {
 }
 
 # --------------------------------------------------------------------------- #
-#  5 — connectivity                                                           #
+#  5, connectivity                                                           #
 # --------------------------------------------------------------------------- #
 _pf_check_network() {
   local url host
@@ -446,7 +446,7 @@ _pf_check_network() {
 }
 
 # --------------------------------------------------------------------------- #
-#  6 — name resolution, told apart from connectivity on purpose               #
+#  6, name resolution, told apart from connectivity on purpose               #
 # --------------------------------------------------------------------------- #
 _pf_check_dns() {
   local host addr line
@@ -482,7 +482,7 @@ _pf_check_dns() {
 }
 
 # --------------------------------------------------------------------------- #
-#  7 — the clock, and why a wrong one is an incomprehensible failure           #
+#  7, the clock, and why a wrong one is an incomprehensible failure           #
 # --------------------------------------------------------------------------- #
 _pf_source_epoch() {
   # The newest file of this installer: the code cannot predate itself, so this
@@ -556,7 +556,7 @@ _pf_check_clock() {
 }
 
 # --------------------------------------------------------------------------- #
-#  8 — the target disk                                                        #
+#  8, the target disk                                                        #
 # --------------------------------------------------------------------------- #
 _pf_check_disk() {
   local disk size_bytes size_gib holders mounted tmp_avail_mib line
@@ -638,7 +638,7 @@ _pf_check_disk() {
 }
 
 # --------------------------------------------------------------------------- #
-#  9 — memory and swap, judged as one budget                                  #
+#  9, memory and swap, judged as one budget                                  #
 # --------------------------------------------------------------------------- #
 _pf_check_memory() {
   local mem_mib swap_mib total_mib cpus jobs
@@ -686,7 +686,7 @@ _pf_check_memory() {
 }
 
 # --------------------------------------------------------------------------- #
-#  10 — TPM, only when the encryption variant asks for one                    #
+#  10, TPM, only when the encryption variant asks for one                    #
 # --------------------------------------------------------------------------- #
 _pf_check_tpm() {
   local major=""
@@ -733,7 +733,7 @@ _pf_check_tpm() {
     _pf_verdict WARN tpm "TPM 2.0" "2.0 at /dev/tpmrm0, tpm2-tools absent here"
     _pf_note "The install does not need them here: the sealing runs in step 75,"
     _pf_note "inside the target, with the clevis and tpm2-tools step 70 installs"
-    _pf_note "there — the Gentoo minimal ISO has neither and cannot get them."
+    _pf_note "there, the Gentoo minimal ISO has neither and cannot get them."
     _pf_note "What is missing on this medium is the before-and-after PCR reading"
     _pf_note "that tools/tpm-pcr.sh does, which is a diagnostic, not a step."
     _pf_fix "# nothing to do for the install itself"
@@ -751,7 +751,7 @@ _pf_check_tpm() {
 }
 
 # --------------------------------------------------------------------------- #
-#  11 — the Gentoo release keyring                                            #
+#  11, the Gentoo release keyring                                            #
 # --------------------------------------------------------------------------- #
 _pf_check_keyring() {
   local candidate found="" key_count=0
@@ -779,7 +779,7 @@ _pf_check_keyring() {
     _pf_note "Step 40 verifies the clearsigned latest-stage3 file and then the"
     _pf_note "tarball's own detached signature. Both need the release keyring,"
     _pf_note "and fetching it from the same mirror it is meant to police proves"
-    _pf_note "nothing — which is why it is a package, not a download."
+    _pf_note "nothing, which is why it is a package, not a download."
     _pf_fix "emerge --ask --oneshot app-crypt/openpgp-keys-gentoo-release"
     _pf_fix "ls /usr/share/openpgp-keys/gentoo-release.asc"
     return 0

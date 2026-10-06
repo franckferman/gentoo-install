@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — disk: detection, refusals, proportional layouts, provisioning
+# gentoo-install, disk: detection, refusals, proportional layouts, provisioning
 # ----------------------------------------------------------------------------
 # Everything that touches a block device lives here. The module is built around
 # one idea: a layout is a proportion, not a table of gigabytes. `root:50` is a
@@ -11,7 +11,7 @@
 #
 # The second idea is that detection refuses by default. A removable disk, a
 # disk with a mounted filesystem and the disk carrying the running system are
-# each refused, and each refusal has its own switch — never one blanket
+# each refused, and each refusal has its own switch, never one blanket
 # --force, which is how an operator lifts three guards while meaning to lift
 # one. The erase confirmation is a typed device path (DESIGN.md §12) and no
 # flag lifts it.
@@ -22,7 +22,7 @@
 # run_cmd(), so --dry-run is complete by construction, and through
 # _disk_assert_target(), so it can only ever land on the confirmed disk.
 #
-# Nothing here runs at source time. Call disk_init_defaults() once — right
+# Nothing here runs at source time. Call disk_init_defaults() once, right
 # after config_init_defaults() if the disk settings are to be readable from a
 # configuration file, and step_20_disk() calls it too so the module works on
 # its own.
@@ -57,9 +57,9 @@ readonly DISK_FLOOR_OTHER_MIB=512
 
 # What it takes to build a package, as opposed to store one.
 #
-# Every emerge unpacks into /var/tmp/portage, and sys-kernel/linux-firmware —
+# Every emerge unpacks into /var/tmp/portage, and sys-kernel/linux-firmware -
 # in the default package set, because a machine without firmware may have no
-# network to fetch it with — unpacks 2.5 GiB. The ebuild repository beside it
+# network to fetch it with, unpacks 2.5 GiB. The ebuild repository beside it
 # is another 1.4 GiB, and the distfiles it came from sit in the same
 # filesystem. Below this, an install does not fail at the plan: it fails
 # twenty minutes in, with ENOSPC, halfway through a package.
@@ -71,7 +71,7 @@ readonly DISK_SWAP_MOUNT="swap"
 # What a Gentoo /var runs out of first, and it is not bytes.
 #
 # The ebuild repository is about 160,000 files holding 120 MiB. mke2fs sizes
-# the inode table by bytes — one inode per 16 KiB by default — so a 3 GiB /var
+# the inode table by bytes, one inode per 16 KiB by default, so a 3 GiB /var
 # is made with 196,608 inodes, and after a stage3 has used some, the sync stops
 # partway through with "No space left on device" while df reports 2.7 GiB free.
 # That is the default desktop layout on a 24 GiB disk, and it was found by
@@ -99,12 +99,12 @@ disk_init_defaults() {
   set_default disk ""                # empty: detect, then ask
   set_default disk_layout "desktop"  # minimal|server|desktop|custom
   set_default disk_filesystem "ext4" # ext4|xfs|btrfs|f2fs
-  set_default disk_lvm "auto"        # auto|yes|no — auto follows the layout
+  set_default disk_lvm "auto"        # auto|yes|no, auto follows the layout
   set_default disk_vg "vg0"
   set_default disk_swap "auto" # auto|none|<size>
 
   # 512 MiB is the number everybody copies and the first thing that fills up.
-  # A Gentoo kernel plus a genkernel initramfs is 60–120 MiB per generation,
+  # A Gentoo kernel plus a genkernel initramfs is 60-120 MiB per generation,
   # microcode and a bootloader add a few more, and this installer mounts the
   # ESP at /boot so the kernels live on it. 512 MiB holds three or four
   # generations before `make install` fails halfway; 1 GiB holds a dozen and
@@ -134,7 +134,7 @@ disk_init_defaults() {
 }
 
 # --------------------------------------------------------------------------- #
-#  Validation — stage 1 (DESIGN.md §5): the value must be spellable           #
+#  Validation, stage 1 (DESIGN.md §5): the value must be spellable           #
 # --------------------------------------------------------------------------- #
 disk_validate_filesystem() {
   # Args: $1 = value, $2 = the flag that sets it (for the example line).
@@ -266,7 +266,7 @@ disk_device() { printf '/dev/%s\n' "$(disk_normalize "${1:-}")"; }
 disk_is_whole() {
   # True for a whole disk, false for a partition, an LV or nothing at all. A
   # loop device is a whole device too, but it is a file pretending to be one,
-  # so it counts only when disk_allow_loop says it should — which is how the
+  # so it counts only when disk_allow_loop says it should, which is how the
   # test suite drives this module without going near a disk.
   local name kind
   name="$(disk_normalize "${1:-}")"
@@ -358,14 +358,14 @@ disk_root_ancestors() {
   # -nslo and not -nso: inverse mode still draws the tree, so the names come
   # back as "└─nvme0n1p3" and "    └─nvme0n1". `tr -d ' '` removed the spaces
   # and left the box-drawing characters, so nothing here ever equalled a plain
-  # disk name — only the first line, which carries no prefix and is a mapper
+  # disk name, only the first line, which carries no prefix and is a mapper
   # name, could match anything.
   #
   # _disk_holding_disks four functions down already says why list mode is the
   # one to ask for. This one did not, and two guards were built on it:
   # disk_may_write_firmware_state, which then refused an NVRAM entry and the
   # reboot on a machine legitimately reinstalling itself, and the step 50
-  # refusal, which is the one that mattered — it exists to stop a stale plan
+  # refusal, which is the one that mattered, it exists to stop a stale plan
   # from activating a volume group and mounting a running system's own
   # filesystems under /mnt/gentoo, and it could never fire.
   local src
@@ -405,7 +405,7 @@ disk_may_write_firmware_state() {
   # The one question steps 80 and 95 must ask before touching anything outside
   # the target tree: an NVRAM boot entry, and the reboot itself.
   #
-  # Both are safe in exactly two situations — the installer runs from a live
+  # Both are safe in exactly two situations, the installer runs from a live
   # medium, or it is reinstalling the very machine it runs on. Anything else
   # means writing firmware state about a disk that will not be there afterwards.
   # That is not hypothetical. An install to a loop image, run on a working
@@ -430,7 +430,7 @@ _disk_holding_disks() {
   # A loop device reports type "loop", not "disk", so it is only counted as a
   # whole device when disk_allow_loop says loop devices may be targets at all.
   # Without this the assertion refuses to write to a partition of a loop device
-  # the operator deliberately allowed — which is what the test suite uses.
+  # the operator deliberately allowed, which is what the test suite uses.
   # Args: $1 = any block device.
   local allow_loop=0
   if [[ "${CFG[disk_allow_loop]:-no}" == "yes" ]]; then
@@ -535,7 +535,7 @@ disk_guard() {
   class="$(disk_classify "$name")"
 
   if [[ "$class" == "system" && "${CFG[disk_allow_system]:-no}" != "yes" ]]; then
-    err "/dev/${name} carries the running system — refused"
+    err "/dev/${name} carries the running system, refused"
     err "       it holds one of: $(_disk_mounts_line "$name")"
     err "       erasing it takes the installer down with it, mid-write"
     err "       disk_allow_system = yes lifts this, and nothing else does"
@@ -544,7 +544,7 @@ disk_guard() {
   fi
 
   if disk_is_removable "$name" && [[ "${CFG[disk_allow_removable]:-no}" != "yes" ]]; then
-    err "/dev/${name} is removable (transport: $(disk_tran "$name" | sed 's/^$/unknown/')) — refused"
+    err "/dev/${name} is removable (transport: $(disk_tran "$name" | sed 's/^$/unknown/')), refused"
     err "       this is what stops an install landing on the USB stick it booted from"
     err "       disk_allow_removable = yes lifts this refusal alone"
     err "       example:  --config removable.conf, holding disk_allow_removable = yes"
@@ -552,7 +552,7 @@ disk_guard() {
   fi
 
   if [[ -n "$(disk_mountpoints "$name")" && "${CFG[disk_allow_mounted]:-no}" != "yes" ]]; then
-    err "/dev/${name} has mounted filesystems — refused"
+    err "/dev/${name} has mounted filesystems, refused"
     while IFS= read -r mp; do
       [[ -n "$mp" ]] || continue
       err "       mounted: ${mp}"
@@ -572,7 +572,7 @@ disk_guard() {
 
 disk_guard_vg_name() {
   # A volume group of the configured name that lives somewhere else is a name
-  # collision, and it is refused here — before the disk is erased — rather than
+  # collision, and it is refused here, before the disk is erased, rather than
   # by vgcreate afterwards.
   #
   # disk_vg defaults to vg0, which is the commonest volume group name there
@@ -593,7 +593,7 @@ disk_guard_vg_name() {
   # auto means "whatever the layout says": minimal declares `lvm: no` and makes
   # no volume group at all. Reading CFG[disk_lvm] here refused a perfectly good
   # minimal install on this machine, for a group name it was never going to
-  # use — a refusal invented by the fix for the collision, one cycle after it.
+  # use, a refusal invented by the fix for the collision, one cycle after it.
   # Args: $1 = the target disk (/dev/sdb), $2 = plan text.
   local device="$1" plan="$2" vg="${CFG[disk_vg]:-}"
 
@@ -606,7 +606,7 @@ disk_guard_vg_name() {
   err "a volume group named ${vg} already exists, and not on ${device}"
   err "       $(vgs --noheadings -o vg_name,pv_name,vg_size "$vg" 2>/dev/null | tr -s ' ')"
   err "       vgcreate would refuse it, after this disk had been erased for a"
-  err "       run that cannot finish — and every step after step 20 names the"
+  err "       run that cannot finish, and every step after step 20 names the"
   err "       group by that name, including the one that deactivates it"
   err "       example:  disk_vg = gi-${vg}"
   return 1
@@ -671,7 +671,7 @@ disk_resolve_target() {
     entries+=("$(printf '/dev/%-10s %10s  %s' "$name" \
       "$(disk_human_size "$(disk_size_mib "$name")")" "$(disk_model "$name")")")
   done
-  if ! choice="$(menu "Several internal disks — which one?" "${entries[@]}")"; then
+  if ! choice="$(menu "Several internal disks, which one?" "${entries[@]}")"; then
     return 1
   fi
   choice="${choice#/dev/}"
@@ -722,7 +722,7 @@ _disk_swap_auto_mib() {
   # Args: $1 = the space the volumes will share, in MiB.
   # Enough to hibernate is not the goal here; enough to survive a linker
   # running out of memory during a kernel build is. RAM, clamped to a sane
-  # band, and never more than a tenth of the disk — a 2 GiB swap on a 20 GiB
+  # band, and never more than a tenth of the disk, a 2 GiB swap on a 20 GiB
   # disk is already a tenth of the install gone.
   local pool="$1" mem_kib mem_mib swap cap
   mem_kib="$(awk '/^MemTotal:/ { print $2; exit }' /proc/meminfo 2>/dev/null || true)"
@@ -873,7 +873,7 @@ _disk_parse_records() {
   # The set, not each record. Every check above judges one record on its own,
   # and the message just above promised something none of them tests: that
   # there is a root. A hand-written layout with no "/" partitioned the disk
-  # and failed three steps later, after the erase — which is the one place
+  # and failed three steps later, after the erase, which is the one place
   # this project refuses to find things out.
   local _i _roots=0 _rests=0
   for ((_i = 0; _i < ${#_DISK_N[@]}; _i++)); do
@@ -1127,7 +1127,7 @@ disk_plan_rows() {
 }
 
 disk_plan_name_for() {
-  # The name a plan gives the volume or partition backing a mountpoint — the
+  # The name a plan gives the volume or partition backing a mountpoint, the
   # logical volume name for an LVM layout, the partition label otherwise. A
   # returned value. Step 20 journals it so that step 70 can compose
   # root=/dev/mapper/<vg>-<lv> from what was actually created rather than from
@@ -1155,7 +1155,7 @@ disk_show_plan() {
   lvm="$(disk_plan_meta "$plan" lvm)"
   vg="$(disk_plan_meta "$plan" vg)"
 
-  log "layout $(disk_plan_meta "$plan" layout) on $(disk_plan_meta "$plan" device) — $(disk_human_size "$total")"
+  log "layout $(disk_plan_meta "$plan" layout) on $(disk_plan_meta "$plan" device), $(disk_human_size "$total")"
   log "       $(disk_plan_meta "$plan" about)"
   if [[ "$lvm" == "yes" ]]; then
     log "       LVM: volume group ${vg} on the second partition"
@@ -1193,7 +1193,7 @@ disk_show_plan() {
 disk_build_space_mib() {
   # How much room a build will have, and on which mountpoint: /var when it is
   # split off, the root filesystem otherwise, because /var/tmp/portage follows
-  # whichever one contains it. Prints "<mib> <mount>" — a returned value.
+  # whichever one contains it. Prints "<mib> <mount>", a returned value.
   # Args: $1 = plan text.
   local plan="$1" kind mount mib fs dev name root_mib=0 var_mib=0
 
@@ -1217,7 +1217,7 @@ disk_build_space_mib() {
 
 disk_warn_build_space() {
   # Said before the typed proof, not after the emerge. Rendering only: this
-  # changes nothing and refuses nothing — an operator who knows they will
+  # changes nothing and refuses nothing, an operator who knows they will
   # never build linux-firmware is right, and a layout is theirs to choose.
   # Args: $1 = plan text.
   local plan="$1" answer mib mount
@@ -1265,7 +1265,7 @@ disk_show_target() {
 }
 
 # --------------------------------------------------------------------------- #
-#  Confirmation — a proof, not a question                                     #
+#  Confirmation, a proof, not a question                                     #
 # --------------------------------------------------------------------------- #
 disk_confirm_destroy() {
   # Shows the disk, then asks for its path to be typed. --force and --yes do
@@ -1471,7 +1471,7 @@ _disk_settle() {
 _disk_erase_luks() {
   # Destroying a LUKS header destroys the master key, and without it the
   # ciphertext on the rest of the disk is noise. On a disk that was encrypted,
-  # this is a complete erase that takes a second, whatever its size — which is
+  # this is a complete erase that takes a second, whatever its size, which is
   # the strongest argument for encrypting a machine you will one day retire.
   # Args: $1 = disk device.
   local device="$1" part found=0
@@ -1515,7 +1515,7 @@ _disk_erase_discard() {
 
 _disk_erase_zero() {
   # Args: $1 = disk device. Writes zeroes over the whole thing. Slow, and on
-  # flash it overwrites the blocks the controller currently maps — the ones it
+  # flash it overwrites the blocks the controller currently maps, the ones it
   # retired through wear levelling keep whatever they held.
   local device="$1" size
 
@@ -1585,7 +1585,7 @@ disk_partition() {
   # GPT, ESP first, then either one LVM partition or the layout's volumes as
   # plain partitions. Sizes are relative: sgdisk picks the aligned start
   # itself, so there is no sector arithmetic here to get wrong, and the last
-  # partition takes 0:0 — whatever the disk actually holds.
+  # partition takes 0:0, whatever the disk actually holds.
   # Args: $1 = disk name, $2 = plan text.
   local name="$1" plan="$2" device="/dev/$1"
   local -a argv=()
@@ -1602,7 +1602,7 @@ disk_partition() {
     argv+=(-n 2:0:0 -t 2:8E00 -c 2:"Linux LVM")
     # index counts what has been asked for, and the line below reports it. On
     # this branch it was left at 2, so an LVM install said "1 partition(s)
-    # created" about a disk carrying an ESP and a physical volume — which is
+    # created" about a disk carrying an ESP and a physical volume, which is
     # exactly the wrong thing to read next to "vgcreate failed on /dev/loop0p2",
     # because it says the partition is not there when it is.
     index=3
@@ -1611,14 +1611,14 @@ disk_partition() {
     mapfile -t rows < <(disk_plan_rows "$plan" part)
     # Whether the plan keeps anything back. It emits a free row only when
     # something is left over, so its absence means the last volume is meant to
-    # take the rest — and 0:0 is then both simpler and exact, because it also
+    # take the rest, and 0:0 is then both simpler and exact, because it also
     # absorbs the megabyte or two that alignment rounds away.
     #
     # Its presence means the opposite, and 0:0 was taking that too. The server
     # layout keeps a fifth of the disk back on purpose; without LVM the plan
     # said "home 28.6 GiB, 38.2 GiB unpartitioned" and the disk came back with
     # a 66.9 GiB home. The plan is what the operator confirms by typing the
-    # device path, and it has already computed every size — including for a
+    # device path, and it has already computed every size, including for a
     # rest volume.
     local free_mib
     free_mib="$(disk_plan_rows "$plan" free | awk -F'\t' '{ print $4 }' | head -n 1)"
@@ -1693,7 +1693,7 @@ disk_adopt_confirmed_target() {
   # this process, which is exactly right for step 20: the operator types the
   # device name and nothing else may be touched. Step 30 finishes the
   # provisioning of that same disk, possibly in a later run, and cannot ask for
-  # the proof again. What it can do is trust the journal — where the device only
+  # the proof again. What it can do is trust the journal, where the device only
   # ever arrives after step 20 accepted a typed confirmation for it.
   # Args: none. Returns 1 when the journal has nothing to adopt.
   local dev
@@ -1737,8 +1737,8 @@ disk_plan_retarget_crypt() {
   # Point the row carrying / at an open container instead of at the raw
   # partition underneath it. A returned value: the plan, one device changed.
   #
-  # The LVM case needs nothing done here — disk_pv_device() already prefers an
-  # open mapper over the partition it sits on — so only a plain layout is
+  # The LVM case needs nothing done here, disk_pv_device() already prefers an
+  # open mapper over the partition it sits on, so only a plain layout is
   # rewritten. Without this, an encrypted install with no LVM formats the
   # partition the LUKS header lives in, which is the same disk twice and neither
   # of them bootable.
@@ -1792,13 +1792,13 @@ disk_create_volumes() {
   for i in "${!rows[@]}"; do
     IFS=$'\t' read -r kind name mount mib fs dev <<<"${rows[i]}"
     if ((i == last)) && ((has_free == 0)); then
-      log "  lvcreate ${vg}/${name} — every remaining extent"
+      log "  lvcreate ${vg}/${name}, every remaining extent"
       if ! run_quiet lvcreate --yes -l 100%FREE -n "$name" "$vg"; then
         err "lvcreate failed for ${vg}/${name}"
         return 1
       fi
     else
-      log "  lvcreate ${vg}/${name} — $(disk_human_size "$mib")"
+      log "  lvcreate ${vg}/${name}, $(disk_human_size "$mib")"
       if ! run_quiet lvcreate --yes -L "${mib}m" -n "$name" "$vg"; then
         err "lvcreate failed for ${vg}/${name} ($(disk_human_size "$mib"))"
         err "       the group holds $(vgs --noheadings --nosuffix --units m -o vg_free "$vg" 2>/dev/null | tr -d ' ' || printf '?')  MiB free"
@@ -1834,7 +1834,7 @@ _disk_label() {
 
 disk_ext_inode_args() {
   # The -N argument for a filesystem that will hold the ebuild repository, or
-  # nothing at all. One argument per line — a returned value, so stdout.
+  # nothing at all. One argument per line, a returned value, so stdout.
   #
   # Only when mke2fs would not have made enough on its own: on a large /var the
   # default is already generous, and a denser table there would be gibibytes of
@@ -1894,7 +1894,7 @@ _disk_mkfs() {
       mapfile -t inode_args < <(disk_ext_inode_args "$mount" "$bytes")
       if ((${#inode_args[@]} > 0)); then
         opts+=("${inode_args[@]}")
-        log "  ${mount}: ${inode_args[1]} inodes asked for — mke2fs would size the"
+        log "  ${mount}: ${inode_args[1]} inodes asked for, mke2fs would size the"
         log "        table by bytes, and the ebuild repository is 160,000 files"
       fi
 
@@ -2057,7 +2057,7 @@ _disk_vg_is_active() {
   # This asked `vgs -o vg_attr --noheadings | grep -q a`, and the a in vg_attr
   # is the allocation policy, not activity. Measured on this machine: an
   # active group reads "wz--n--", with no a anywhere, so the warning never
-  # fired for the thing it names — while a group created with --alloc anywhere
+  # fired for the thing it names, while a group created with --alloc anywhere
   # reads "wz--a--" and would have raised it while perfectly inactive.
   #
   # LVM states activity per logical volume, so that is where to ask.
@@ -2093,8 +2093,8 @@ disk_teardown() {
 
   # A group of that name existing is not the same question as this run having
   # made it. disk_vg defaults to vg0, which is the commonest volume group name
-  # there is: on a machine whose own group is called vg0 — this one, as it
-  # happens — deactivating "the" vg0 after an install reaches for the host's
+  # there is: on a machine whose own group is called vg0, this one, as it
+  # happens, deactivating "the" vg0 after an install reaches for the host's
   # root, home, var and swap. disk_release asks whether every physical volume
   # of the group is on the disk being erased before it deactivates anything;
   # the teardown asked only whether the name resolved.
@@ -2159,8 +2159,8 @@ disk_verify() {
     # this asked, and it is not the question: /var mounted from another disk
     # passed, and the run reported "disk verification passed" a moment before
     # step 40 unpacked the stage3 into that tree. disk_mount_tree already
-    # compares the source before it mounts — it refuses to stack on somebody
-    # else's — so the comparison was in this file, four functions away.
+    # compares the source before it mounts, it refuses to stack on somebody
+    # else's, so the comparison was in this file, four functions away.
     local raw from want
     raw="$(findmnt -no SOURCE --target "$target" 2>/dev/null || true)"
     from="$(readlink -f -- "$raw" 2>/dev/null || printf '%s' "$raw")"
@@ -2209,7 +2209,7 @@ disk_show_result() {
 # Two steps build the tree the rest of the run reads. Step 20 does it alone
 # when nothing is encrypted; when something is, step 20 stops after
 # partitioning and step 30 finishes inside the container. Both then have the
-# same thing to say, and both say it from here — the plan is this file's
+# same thing to say, and both say it from here, the plan is this file's
 # format and every accessor these three functions use lives in this file.
 #
 # Saying it twice matters more than it looks. The facts below are read off the
@@ -2217,7 +2217,7 @@ disk_show_result() {
 # moment is before any filesystem exists. Measured on a loop image: blkid on a
 # partitioned, unformatted ESP prints nothing, and the same partition after
 # mkfs.vfat prints 38CE-7632. So an encrypted install used to leave
-# disk.esp_uuid unset for good — and crypt.keyfile_uuid with it, because
+# disk.esp_uuid unset for good, and crypt.keyfile_uuid with it, because
 # crypt_record_way_in falls back to disk.esp_uuid. Step 70 then wrote
 # rd.luks.key=/efi/luks-key.gpg with no device after it, which dracut reads
 # from inside the initramfs, where the key is not. The machine booted, asked
@@ -2240,7 +2240,7 @@ disk_record_crypt_device() {
   # encrypted run names it.
   #
   # Step 30 reads it as disk.crypt_device and refused with "No device to
-  # encrypt" until this existed — which is how the encrypted path turned out
+  # encrypt" until this existed, which is how the encrypted path turned out
   # never to have run end to end.
   # Args: $1 = plan text.
   local plan="$1" dev=""
@@ -2277,8 +2277,8 @@ disk_record_plan_facts() {
   root_dev="$(disk_plan_device_for "$plan" /)"
 
   # The names are the contract with the later steps, and they were wrong.
-  # This wrote disk.root, disk.vg, disk.esp and disk.filesystem — names no
-  # consumer reads — while step 70 asked for disk.root_uuid and disk.root_device
+  # This wrote disk.root, disk.vg, disk.esp and disk.filesystem, names no
+  # consumer reads, while step 70 asked for disk.root_uuid and disk.root_device
   # and step 80 for disk.esp_device. Every one of them fell through to its empty
   # default, and step 70 refused with "nothing says where the root filesystem is"
   # on an install whose disk had just been partitioned correctly.
@@ -2295,8 +2295,8 @@ disk_record_plan_facts() {
   # A UUID survives the disk moving from sda to nvme0n1, and that reorder is
   # exactly what the reboot after an install can bring. Step 70 prefers it and
   # falls back to the device name, so a missing UUID degrades rather than fails.
-  # An empty answer is not written, so that the second call — step 30's, after
-  # the filesystems exist — has something left to fill in rather than a blank
+  # An empty answer is not written, so that the second call, step 30's, after
+  # the filesystems exist, has something left to fill in rather than a blank
   # value already in its place.
   uuid="$(_disk_uuid_of_device "$root_dev")"
   [[ -z "$uuid" ]] || state_set disk.root_uuid "$uuid"

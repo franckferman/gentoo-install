@@ -2,9 +2,9 @@
 # Coming back to a target another process left behind.
 #
 # The installer mounts the target in step 20 and releases everything it mounted
-# when the run ends. So the second invocation — a --resume after an
+# when the run ends. So the second invocation, a --resume after an
 # interruption, a --steps 70,80 to finish a job, the very sequence step 95
-# prints when it fails — used to arrive at an empty /mnt/gentoo and mount
+# prints when it fails, used to arrive at an empty /mnt/gentoo and mount
 # /proc and /dev over nothing. The way back was tools/luks-open.sh, a rescue
 # tool, for the ordinary case of picking up where the last run stopped.
 #
@@ -53,9 +53,9 @@ plan_fixture() {
   #
   # The stub here is disk_root_ancestors, which is what the predicate actually
   # reads, and not the predicate itself. That distinction is the test: the first
-  # version of this guard called disk_may_write_firmware_state — which answers
+  # version of this guard called disk_may_write_firmware_state, which answers
   # "may I write an NVRAM entry for this disk", and answers yes for the disk you
-  # booted from — and a test that stubbed the predicate agreed with the mistake
+  # booted from, and a test that stubbed the predicate agreed with the mistake
   # and passed.
   gi_bash '
     config_init_defaults
@@ -151,7 +151,7 @@ plan_fixture() {
 #  The second invocation has no configuration file                            #
 # --------------------------------------------------------------------------- #
 # Every test above names the setting with set_explicit, and an explicit value
-# is the one case where the settings and the journal cannot disagree — which is
+# is the one case where the settings and the journal cannot disagree, which is
 # exactly why this class survived. The run this step exists for is the one
 # launched as `--resume` with nothing else, where CFG holds only the built-in
 # defaults: crypt = luks-passphrase and crypt_name = gentoo.
@@ -299,7 +299,7 @@ meta	device	/dev/vdz	0	-	-
 # --------------------------------------------------------------------------- #
 @test "a state journal in RAM is named as such, before the install starts" {
   # The default is /var/lib/gentoo-install, and on the medium this installer is
-  # designed for — a live ISO — that is a tmpfs. Which steps completed, and the
+  # designed for, a live ISO, that is a tmpfs. Which steps completed, and the
   # disk plan step 20 writes beside them, then live in RAM: interrupt the run,
   # reboot the medium, and --resume has nothing to resume from. Said once, at
   # the start, rather than discovered after three hours of compiling.
@@ -331,7 +331,7 @@ meta	device	/dev/vdz	0	-	-
   # The Gentoo ISO mounts its root as
   #   overlay LiveOS_rootfs lowerdir=/run/rootfsbase,upperdir=/run/overlayfs
   # so the journal's directory answers "overlay", and the first version of this
-  # check had no opinion about that — it said nothing on precisely the medium it
+  # check had no opinion about that, it said nothing on precisely the medium it
   # was written for, while /run is a tmpfs and the journal was in RAM.
   gi_bash '
     DRY_RUN=no
@@ -377,7 +377,7 @@ meta	device	/dev/vdz	0	-	-
   # A target reattached by hand had its ESP mounted at /boot/efi while the plan
   # said /boot. Step 90 wrote /boot/efi into the fstab, step 80 asked
   # grub-install for /boot, and grub answered "/boot doesn't look like an EFI
-  # partition" — a message about the ESP, produced by a disagreement two steps
+  # partition", a message about the ESP, produced by a disagreement two steps
   # earlier and never mentioned by either of them.
   gi_bash '
     config_init_defaults
@@ -418,7 +418,7 @@ meta	device	/dev/vdz	0	-	-
 
 @test "step 90 runs that comparison, including in a dry run" {
   # The wiring, on purpose: removing the call left every test above green.
-  # And a dry run is exactly when an operator wants to hear it — before the
+  # And a dry run is exactly when an operator wants to hear it, before the
   # fstab is written, not after the bootloader has been installed elsewhere.
   gi_bash '
     config_init_defaults
@@ -436,7 +436,7 @@ meta	device	/dev/vdz	0	-	-
   # and that cannot work: the run releases everything it mounted when it ends,
   # so the invocation mounts the target, says how to enter it, and unmounts it
   # on the way out. Step 50 reattaches for the steps that follow it in the same
-  # run — not for an operator arriving afterwards. The rescue tools are what
+  # run, not for an operator arriving afterwards. The rescue tools are what
   # stay mounted.
   local hint
   hint="$(sed -n '/to go back in without rebooting/,/^}/p' "${GI_ROOT}/steps/95_finalize.sh")"
@@ -464,7 +464,7 @@ EOF
 }
 
 @test "the recap names the filesystem and the group step 20 recorded" {
-  # It asked for disk.filesystem and disk.vg — two of the four names step 20's
+  # It asked for disk.filesystem and disk.vg, two of the four names step 20's
   # own comment lists as the wrong ones. The writer was corrected years of
   # cycles ago and this reader was not, so the last screen of every LVM install
   # read "server, unknown fs, LVM group " about two facts the journal held.

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — step 75: the sealing
+# gentoo-install, step 75: the sealing
 # ----------------------------------------------------------------------------
 # What the encryption variant still owes the target, done inside the target.
 #
 # Only one variant owes anything today, and the reason it does is worth having
 # in the file rather than in a commit message. luks-tpm seals a keyslot with
-# clevis, and clevis is not on the Gentoo minimal ISO — no jose, no tpm2-tools
+# clevis, and clevis is not on the Gentoo minimal ISO, no jose, no tpm2-tools
 # either, and no way to add them there: that medium carries no ebuild
 # repository. Sealing from the live medium therefore refused on the one medium
 # the handbook tells everyone to boot, which a test run established by hitting
@@ -21,7 +21,7 @@
 # What the number buys, beyond ordering:
 #
 #   --skip-steps 75      install now, seal later, deliberately.
-#   --steps 50,75        seal a target that is already installed — after a
+#   --steps 50,75        seal a target that is already installed, after a
 #                        BIOS update, or a run that stopped before this point.
 #
 # A variant with nothing to seal says so and the step succeeds: a step that
@@ -106,8 +106,8 @@ step_75_seal() {
 
   crypt_config_defaults
 
-  # The journal, not the settings. This step can be reached on its own —
-  # --steps 75 is exactly what an operator runs after fixing a TPM — and a run
+  # The journal, not the settings. This step can be reached on its own -
+  # --steps 75 is exactly what an operator runs after fixing a TPM, and a run
   # launched without the configuration file has only defaults, which say
   # luks-passphrase. Sealing a luks-tpm machine then loaded the passphrase
   # variant, found it defines no crypt_variant_seal, and returned success with

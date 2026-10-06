@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — step 40: fetch, verify and unpack the stage3 tarball
+# gentoo-install, step 40: fetch, verify and unpack the stage3 tarball
 # ----------------------------------------------------------------------------
 # Walks the trust chain in lib/stage.sh from one end to the other: pick the
 # variant, prove the signed pointer, prove the tarball, unpack it. Every link
@@ -200,8 +200,8 @@ _step_40_body() {
   stage_resolve_latest "$arch" "$variant" || return "$EXIT_FAILURE"
   stage_show_plan "$arch" "$variant" "$STAGE_RELPATH" "$STAGE_SIZE" "$STAGE_POINTER"
 
-  # --dry-run stops here: the plan is complete — the resolved URL, the variant,
-  # the exact tarball and its announced size — and nothing has been written.
+  # --dry-run stops here: the plan is complete, the resolved URL, the variant,
+  # the exact tarball and its announced size, and nothing has been written.
   if [[ "$DRY_RUN" == "yes" ]]; then
     log "dry-run: nothing downloaded, nothing unpacked"
     return "$EXIT_SUCCESS"

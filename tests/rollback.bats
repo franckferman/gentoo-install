@@ -1,9 +1,9 @@
 #!/usr/bin/env bats
 #
-# gentoo-install — what a rejected write leaves behind
+# gentoo-install, what a rejected write leaves behind
 # ----------------------------------------------------------------------------
-# write_validated exists so that a file with a checker of its own — visudo -c,
-# findmnt --verify, sshd -t, grub-script-check, dracut's own sourcing — never
+# write_validated exists so that a file with a checker of its own, visudo -c,
+# findmnt --verify, sshd -t, grub-script-check, dracut's own sourcing, never
 # reaches a machine in a state its checker refuses. It writes, asks, and rolls
 # back.
 #
@@ -11,7 +11,7 @@
 # back a file that did not exist means removing it, and that half was missing:
 # the rejected content stayed. For the files this function guards that is the
 # worst of the three outcomes. A new /etc/sudoers.d drop-in that visudo refuses
-# makes sudo refuse to run at all — "no valid sudoers sources found, quitting" —
+# makes sudo refuse to run at all, "no valid sudoers sources found, quitting" -
 # which is a machine nobody can administer, the accident this project is
 # written against. A dracut.conf.d snippet that does not source breaks every
 # initramfs build after it. A loader entry the firmware cannot read is a boot

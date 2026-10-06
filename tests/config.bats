@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 #
-# gentoo-install — the settings table and the enumeration registry
+# gentoo-install, the settings table and the enumeration registry
 # ----------------------------------------------------------------------------
 # CFG_ENUM is kept by hand, and a hand-kept registry drifts: a setting gains an
 # enumeration in its declaration comment, nobody adds the row, and from then on
@@ -85,7 +85,7 @@ load helper
   # A module declaring set_default in its own *_init_defaults is only useful if
   # that function runs before a .conf is read: cfg_known() answers from CFG, so
   # a key declared later is refused outright and the setting is unreachable.
-  # This happened twice — the disk, crypt and stage modules, then portage, whose
+  # This happened twice, the disk, crypt and stage modules, then portage, whose
   # seventeen settings were declared and unspellable for four cycles.
   #
   # The dispatch loop is read on its own, not the whole file: the comment above
@@ -192,8 +192,8 @@ load helper
 @test "every step resolves the target root to the same directory" {
   # Four names have pointed at this one directory: root, disk_root, chroot_dir
   # and target_root. Measured, not read: --root moved four of the seven
-  # resolvers, --chroot-dir moved exactly one — the chroot, away from the disk
-  # the run had just mounted — and --target-root moved none at all while being
+  # resolvers, --chroot-dir moved exactly one, the chroot, away from the disk
+  # the run had just mounted, and --target-root moved none at all while being
   # accepted in silence.
   local snippet='
     config_init_defaults >/dev/null 2>&1
@@ -326,7 +326,7 @@ load helper
   # locales, domain and ssh_key were read through candidate lists in which no
   # name was declared: every one of them came back "Unknown option", so a
   # system in more than one language, a DNS domain, and an authorized key were
-  # all unreachable. The ssh one cost the most — the branch that turns
+  # all unreachable. The ssh one cost the most, the branch that turns
   # password authentication off could never be taken, and the warning that
   # fires instead named `ssh_key = ...` as the remedy.
   local flag

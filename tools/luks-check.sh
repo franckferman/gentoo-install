@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — LUKS container diagnostics, read-only
+# gentoo-install, LUKS container diagnostics, read-only
 # ----------------------------------------------------------------------------
 # Reports on a LUKS container without changing it: keyslots, clevis tokens, the
 # TPM policy, the recovery key file, and whether a passphrase or a key file
@@ -44,8 +44,8 @@ init_err_log() {
   # replace with a symlink before this runs, and these tools are run as root:
   # the `: >"$ERR_LOG"` further down then truncates whatever it points at, and
   # the chmod beside it changes that file's mode. The installer learned this
-  # one the hard way — `--log-file /dev/null` under sudo reached
-  # `chmod 0600 /dev/null` and left the machine without a working shell — and
+  # one the hard way, `--log-file /dev/null` under sudo reached
+  # `chmod 0600 /dev/null` and left the machine without a working shell, and
   # the tools never did.
   #
   # rm unlinks the symlink itself and never follows it. The create that
@@ -327,7 +327,7 @@ open_mapper_of() {
 
 detect_from_vg() {
   # The route the installer itself takes: a volume group living inside a LUKS
-  # container. Every group is asked, not one named in advance — this looked for
+  # container. Every group is asked, not one named in advance, this looked for
   # "vg1", the group the machine this tooling grew up on happened to have,
   # while gentoo-install creates vg0.
   local pv name dev group
@@ -444,7 +444,7 @@ journal_var() {
 esp_mount_point() {
   # Where the ESP is, asked of the journal before being assumed.
   #
-  # This was /boot/efi, hardcoded — the layout of the machine this tooling grew
+  # This was /boot/efi, hardcoded, the layout of the machine this tooling grew
   # up on. gentoo-install's own layouts mount the ESP at /boot, so on a machine
   # it installed this said "the ESP is not mounted, cannot look for the key"
   # about a filesystem that was mounted all along, one directory away.
@@ -591,8 +591,8 @@ report_slots() {
 
   local s meaning
   for s in $slots; do
-    # The numbers are the installer's defaults — crypt_primary_slot,
-    # crypt_recovery_slot, crypt_tpm_slot — not a law. They are described by the
+    # The numbers are the installer's defaults, crypt_primary_slot,
+    # crypt_recovery_slot, crypt_tpm_slot, not a law. They are described by the
     # role they are given rather than by one encryption variant's shape: saying
     # "usually the key wrapped in luks-key.gpg" told a passphrase install, which
     # is the default, that its perfectly ordinary slot 0 was something else.
@@ -616,7 +616,7 @@ report_slots() {
   case "$variant" in
     luks-passphrase)
       echo "  This machine was encrypted with ${variant}: slots 0 and 1 are" >&2
-      echo "  what it should have — the everyday passphrase and the recovery one." >&2
+      echo "  what it should have, the everyday passphrase and the recovery one." >&2
       ;;
     luks-keyfile-gpg)
       echo "  This machine was encrypted with ${variant}: slots 0 and 1 are" >&2
@@ -629,7 +629,7 @@ report_slots() {
       ;;
     *)
       echo "  What is nominal depends on how the machine was encrypted:" >&2
-      echo "    passphrase   slots 0 and 1 — the everyday one and the recovery one" >&2
+      echo "    passphrase   slots 0 and 1, the everyday one and the recovery one" >&2
       echo "    keyfile      the same two, and the file itself must exist as well" >&2
       echo "    tpm          those two and slot 2; slot 2 gone means the machine" >&2
       echo "                 still boots, but stops to ask for the passphrase" >&2
@@ -725,7 +725,7 @@ report_key() {
     return 0
   fi
 
-  # Not an error on its own. A passphrase install — the default — keeps no key
+  # Not an error on its own. A passphrase install, the default, keeps no key
   # file anywhere, and reporting that in red told the operator of a healthy
   # machine that it could not be opened. It is only a failure when a file was
   # named and is not there, which resolve_key has already refused above.

@@ -1,8 +1,8 @@
 #!/usr/bin/env bats
 # The layout record set, judged as a set and not one record at a time.
 #
-# Every check in _disk_parse_records judged a single record — its name, its
-# mountpoint, its size spec — and the message it prints when the list is empty
+# Every check in _disk_parse_records judged a single record, its name, its
+# mountpoint, its size spec, and the message it prints when the list is empty
 # promised something none of them tested: "at least a root volume is needed".
 # A hand-written layout with no "/" was accepted, the disk was erased and
 # partitioned for it, and the install failed three steps later. Finding that
@@ -103,7 +103,7 @@ _layout() {
 @test "no layout's description claims a topology the plan can override" {
   # disk_lvm overrides what a layout asks for. server and desktop said "LVM;"
   # in their about: line, and with --disk-lvm no the report printed that
-  # sentence one line above "no LVM: plain GPT partitions" — in the one
+  # sentence one line above "no LVM: plain GPT partitions", in the one
   # sentence an operator reads before typing the device path to confirm the
   # erase.
   local hits

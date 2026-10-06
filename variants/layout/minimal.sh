@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — layout variant: minimal
+# gentoo-install, layout variant: minimal
 # ----------------------------------------------------------------------------
 # For the operator who wants to see the whole storage stack in one screen of
 # lsblk. One root filesystem, no LVM, no separate /var, no swap volume. There

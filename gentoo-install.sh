@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — modular Gentoo installer
+# gentoo-install, modular Gentoo installer
 # ----------------------------------------------------------------------------
 # Orchestrates the install as numbered steps. The number is the public API: it
 # appears in --steps, in the documentation and in an operator's notes, and it
@@ -45,8 +45,8 @@ source "${LIB_DIR}/state.sh"
 source "${LIB_DIR}/ui.sh"
 
 # The module libraries are sourced here too, and the reason is the configuration
-# file. Each one declares its own settings — lib/disk.sh has disk_layout and the
-# disk_allow_* overrides, lib/crypt.sh has twenty crypt_* keys — and cfg_known()
+# file. Each one declares its own settings, lib/disk.sh has disk_layout and the
+# disk_allow_* overrides, lib/crypt.sh has twenty crypt_* keys, and cfg_known()
 # only knows what CFG already carries. Loading them lazily, from the step that
 # uses them, meant config_load_file ran first and refused every one of those
 # names. They are guarded by _GI_*_LOADED and do nothing at source time, so
@@ -67,7 +67,7 @@ source "${LIB_DIR}/cpu.sh"
 #  Step registry                                                              #
 # --------------------------------------------------------------------------- #
 # Adding a step is one line here plus one line in STEP_DESC. Disabling one is
-# `unset 'STEP_MAP[80]'` — never an if inside the loop, never a hardcoded case,
+# `unset 'STEP_MAP[80]'`, never an if inside the loop, never a hardcoded case,
 # which is how a project ends up with four points of truth per step.
 declare -A STEP_MAP=(
   [10]=step_10_preflight
@@ -89,13 +89,13 @@ declare -A STEP_MAP=(
 # stop the accounts from being created, and the final summary names what went
 # wrong (DESIGN.md §4). Pre-flight is the exception, and it took a real run to
 # see it. Its checks decide whether anything may be written at all, and it says
-# so itself —
+# so itself,
 #
 #   [x] Pre-flight failed: 1 blocking, 0 warning(s)
 #   [x]        blocking: disk
 #   [x]        --force does not lift these: they are proofs, not confirmations
 #
-# — after which the run carried on and erased the disk it had just refused,
+#, after which the run carried on and erased the disk it had just refused,
 # because 16 GiB is under the 20 the same check insists on. A proof nothing
 # acts on is a decoration.
 #
@@ -120,7 +120,7 @@ declare -A STEP_DESC=(
 )
 
 # --------------------------------------------------------------------------- #
-#  Steps — placeholders                                                       #
+#  Steps, placeholders                                                       #
 # --------------------------------------------------------------------------- #
 # One file per step under steps/, each defining the step_NN_* function the
 # registry names. They are sourced here, before anything runs, so that a step
@@ -435,7 +435,7 @@ usage() {
   # The body is a quoted heredoc: an unquoted one would run every $( ) and
   # expand every $ it contains, which is how a help screen starts executing
   # things. Whatever has to be computed is printed around it, not inside it.
-  printf 'gentoo-install %s — modular Gentoo installer\n\n' "$VERSION"
+  printf 'gentoo-install %s, modular Gentoo installer\n\n' "$VERSION"
   cat <<'EOF'
 Usage:
   ./gentoo-install.sh [options]
@@ -747,7 +747,7 @@ run_steps() {
       skip "step ${n} ${fn}: already done (--restart runs it again)"
       continue
     fi
-    log "step ${n} — ${fn}"
+    log "step ${n}, ${fn}"
     ran=$((ran + 1))
     if "$fn"; then
       state_done "$n"
@@ -818,7 +818,7 @@ main() {
   cpu_validate_governor "${CFG[cpu_governor]}" || exit "$EXIT_USAGE"
 
   # A named PCR policy becomes its numbers here, once, so that everything
-  # downstream — the plan, the seal, the journal, a later reseal — reads the
+  # downstream, the plan, the seal, the journal, a later reseal, reads the
   # same list.
   crypt_expand_pcrs
 

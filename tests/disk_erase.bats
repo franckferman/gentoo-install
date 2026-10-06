@@ -30,7 +30,7 @@ load helper
 @test "a loop device counts as a whole disk only when loop targets are allowed" {
   # disk_allow_loop = no is the default, and then a loop device is not a disk:
   # nothing may be written to its partitions. Saying yes is what makes the test
-  # suite — and an operator working on an image — able to target one at all.
+  # suite, and an operator working on an image, able to target one at all.
   gi_bash 'config_init_defaults
            CFG[disk_allow_loop]=no
            declare -f _disk_holding_disks | grep -c "loop" || true'
@@ -43,7 +43,7 @@ load helper
 # Found by installing: the default desktop layout on a 24 GiB disk gives /var
 # 3 GiB, mke2fs makes 196,608 inodes for it at one per 16 KiB, and the ebuild
 # repository is 160,000 files. `emerge --sync` stopped partway through with
-# "No space left on device" while df reported 2.7 GiB free — the one error
+# "No space left on device" while df reported 2.7 GiB free, the one error
 # message that sends you looking at the wrong number.
 
 @test "a small /var is given inodes for the ebuild repository" {
@@ -106,8 +106,8 @@ load helper
   # The plan is the screen the operator reads before typing the device name.
   # This one was learned the other way round: the run reached step 60, spent
   # four minutes emerging, and died unpacking linux-firmware into a 2.9 GiB
-  # /var. Nothing here refuses anything — a layout is the operator's to choose
-  # — but it is said while there is still something to do about it.
+  # /var. Nothing here refuses anything, a layout is the operator's to choose
+  #, but it is said while there is still something to do about it.
   gi_bash 'disk_warn_build_space "$1"' "$(
     printf 'meta\tlvm\tyes\t0\t-\t-\nlv\tvar\t/var\t2949\text4\t/dev/vg0/var\n'
   )"
@@ -164,7 +164,7 @@ load helper
 
 @test "the last partition takes the rest only when the plan keeps nothing back" {
   # The plan emits a free row only when something is left over. Its absence
-  # means the last volume is meant to take the rest, and 0:0 is exact — it also
+  # means the last volume is meant to take the rest, and 0:0 is exact, it also
   # absorbs the megabyte alignment rounds away. Its presence means the
   # opposite, and 0:0 was taking that too: the server layout keeps a fifth of
   # the disk back on purpose, and without LVM the plan said "home 28.6 GiB,
@@ -198,7 +198,7 @@ load helper
   # The teardown asked `vgs -o vg_attr | grep -q a`, and the a in vg_attr is
   # the allocation policy, not activity. Measured on the machine this was
   # written on: an active group reads "wz--n--", with no a anywhere, so the
-  # warning never fired for the thing it names — while a group created with
+  # warning never fired for the thing it names, while a group created with
   # --alloc anywhere reads "wz--a--" and would have raised it while inactive.
   gi_bash 'lvs() { printf "  active\n  active\n"; }; _disk_vg_is_active vg0'
   [ "$status" -eq 0 ]
@@ -282,7 +282,7 @@ load helper
   # machine whose own group is called vg0, an install got as far as
   #     [+] /dev/loop0: GPT table created
   #     [x] vgcreate vg0 failed on /dev/loop0p2
-  # so the disk was erased for a run that could not continue — and every step
+  # so the disk was erased for a run that could not continue, and every step
   # after 20 names the group by that name, including the one that deactivates
   # it.
   gi_bash '
@@ -388,7 +388,7 @@ load helper
 @test "and says so afterwards" {
   # index counts what sgdisk was asked for, and the LVM branch never advanced
   # it: the run said "1 partition(s) created" about a disk carrying both, right
-  # above "vgcreate failed on /dev/loop0p2" — which reads as "the partition is
+  # above "vgcreate failed on /dev/loop0p2", which reads as "the partition is
   # not there" when it is.
   local blk="" c
   for c in /dev/loop0 /dev/loop1 /dev/ram0; do

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — PCR inspection: which register moved, and does it matter
+# gentoo-install, PCR inspection: which register moved, and does it matter
 # ----------------------------------------------------------------------------
 # Reads the TPM platform configuration registers, says which ones changed since
 # a snapshot, and whether the clevis policy is sealed on any of them. That last
@@ -59,8 +59,8 @@ init_err_log() {
   # replace with a symlink before this runs, and these tools are run as root:
   # the `: >"$ERR_LOG"` further down then truncates whatever it points at, and
   # the chmod beside it changes that file's mode. The installer learned this
-  # one the hard way — `--log-file /dev/null` under sudo reached
-  # `chmod 0600 /dev/null` and left the machine without a working shell — and
+  # one the hard way, `--log-file /dev/null` under sudo reached
+  # `chmod 0600 /dev/null` and left the machine without a working shell, and
   # the tools never did.
   #
   # rm unlinks the symlink itself and never follows it. The create that
@@ -952,7 +952,7 @@ do_snapshot() {
   # Said now, not discovered at compare time. The registers are world-readable
   # and the identifying fields around them are not: the DMI serial is root
   # only, and so is the event log. A record taken from an ordinary shell is
-  # still worth having — the PCR values are the part compare reads — but it
+  # still worth having, the PCR values are the part compare reads, but it
   # names the machine "unknown", and a later comparison against a root-taken
   # one shows that as a change.
   if [[ $EUID -ne 0 ]]; then
@@ -1347,8 +1347,8 @@ main() {
       ;;
     snapshot)
       # Root for the system directory, and only for it. do_snapshot already
-      # answers the other case — "Not writable: ... Point --dir at a directory
-      # this account can write" — and check_root killed the run before that
+      # answers the other case, "Not writable: ... Point --dir at a directory
+      # this account can write", and check_root killed the run before that
       # sentence could ever be printed, so the flag it advertises could not be
       # used. Taking a snapshot before a firmware update, into one's own home,
       # needs no privilege: the registers are world-readable in sysfs.

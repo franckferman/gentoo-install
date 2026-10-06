@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — unlock an encrypted machine from a LiveCD and mount its tree
+# gentoo-install, unlock an encrypted machine from a LiveCD and mount its tree
 # ----------------------------------------------------------------------------
 # Unlocks the LUKS container, activates the volume group and mounts the system
 # in the order the layout requires, so that rescue-chroot.sh can enter it. It
@@ -39,8 +39,8 @@ init_err_log() {
   # replace with a symlink before this runs, and these tools are run as root:
   # the `: >"$ERR_LOG"` further down then truncates whatever it points at, and
   # the chmod beside it changes that file's mode. The installer learned this
-  # one the hard way — `--log-file /dev/null` under sudo reached
-  # `chmod 0600 /dev/null` and left the machine without a working shell — and
+  # one the hard way, `--log-file /dev/null` under sudo reached
+  # `chmod 0600 /dev/null` and left the machine without a working shell, and
   # the tools never did.
   #
   # rm unlinks the symlink itself and never follows it. The create that
@@ -667,7 +667,7 @@ detect_vg() {
   # This used to default to vg1, which is the name the machine this tooling
   # grew up on happened to use. gentoo-install creates vg0. So every rescue of
   # a machine this project installed ended in "Volume group vg1 not found
-  # inside the container" — and `close` was worse: it deactivated nothing,
+  # inside the container", and `close` was worse: it deactivated nothing,
   # failed to close the container it had opened, and reported an item still
   # held. A rescue tool guessing the name of the thing it is rescuing is a
   # rescue tool that works on one machine.
@@ -699,13 +699,13 @@ mount_from_fstab() {
   # A rescue tool should not carry a list of volume names: the machine in front
   # of it already has one, in its own /etc/fstab, and that list is right for the
   # layout it was actually installed with. Anything the fstab names that is not
-  # there is skipped — a rescue is not the moment to refuse over an absent
+  # there is skipped, a rescue is not the moment to refuse over an absent
   # /opt.
   # Args: $1 = target root.
   # Returns non-zero when the file named nothing this tool could act on, which
   # is not the same as "no file": a stage3 ships an /etc/fstab whose every line
   # is a comment, so testing for the file's existence found one and mounted
-  # nothing — leaving a rescue with / and no /var, and an emerge in that chroot
+  # nothing, leaving a rescue with / and no /var, and an emerge in that chroot
   # building against an ebuild repository that was not there.
   local target="$1" fstab="$1/etc/fstab" src mnt type rest resolved named=0
   [[ -r "$fstab" ]] || return 1
@@ -732,13 +732,13 @@ mount_from_fstab() {
 
 mount_by_lv_name() {
   # The fallback when there is no fstab to read, which is what a rescue meets
-  # when the machine never finished installing — and the case that matters,
+  # when the machine never finished installing, and the case that matters,
   # because /var carries the ebuild repository and an emerge run without it
   # quietly builds against nothing.
   #
   # The volume names are the only information left. In every layout this
-  # installer writes they are the mountpoint without its slash — home, var,
-  # opt — so that is what is used, and it is announced as the convention it is
+  # installer writes they are the mountpoint without its slash, home, var,
+  # opt, so that is what is used, and it is announced as the convention it is
   # rather than presented as knowledge.
   # Args: $1 = target root.
   local target="$1" lv
@@ -755,8 +755,8 @@ mount_tree() {
   mapper="/dev/mapper/${OPENED_CONTAINER:-$MAPPER_NAME}"
 
   # What is actually inside the container decides, rather than an assumption.
-  # A container can hold a filesystem directly — which is what the installer's
-  # minimal layout produces, and it is the default — or a physical volume with
+  # A container can hold a filesystem directly, which is what the installer's
+  # minimal layout produces, and it is the default, or a physical volume with
   # a group on it. Assuming the second refused to mount every plain install:
   # "Volume group vg1 not found inside the container", on a machine whose root
   # was sitting right there on the mapper.
@@ -800,8 +800,8 @@ mount_tree() {
   fi
 
   # And from here the machine's own fstab decides, exactly as in the plain
-  # case above. What stood here was a list of volume names — root, home, apps,
-  # usr, var, portage, log, opt — and an ESP mounted at boot/efi, which is the
+  # case above. What stood here was a list of volume names, root, home, apps,
+  # usr, var, portage, log, opt, and an ESP mounted at boot/efi, which is the
   # layout of the machine this tooling grew up on. On a machine installed by
   # this project the ESP is at /boot, so the rescue mounted it in the wrong
   # place and any volume named otherwise was silently missed. The fstab in

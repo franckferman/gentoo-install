@@ -1,13 +1,13 @@
 #!/usr/bin/env bats
 #
-# gentoo-install — the plan handed to the steps that come after the disk
+# gentoo-install, the plan handed to the steps that come after the disk
 # ----------------------------------------------------------------------------
 # Two steps build the tree: step 20 alone when nothing is encrypted, step 20
 # then step 30 when something is. Whichever built it has to say what it built,
 # and the facts are read off the devices at the moment they are said.
 #
 # That moment is the whole of it. On an encrypted run step 20 stops after
-# partitioning, so its moment is before any filesystem exists — measured on a
+# partitioning, so its moment is before any filesystem exists, measured on a
 # loop image, blkid on a partitioned, unformatted ESP prints nothing and the
 # same partition after mkfs.vfat prints a UUID. Step 30 creates the
 # filesystems and used to rewrite only the plan file, so disk.esp_uuid stayed
@@ -75,8 +75,8 @@ EOF
     [[ "$n" -eq 3 ]] || { echo "called ${n} times, not 3"; exit 1; }
   '
   [ "$status" -eq 0 ] || {
-    printf 'step 20 leaves by three doors — already provisioned, handed to step 30,\n' >&2
-    printf 'and finished — and each has to journal what it built: %s\n' "$output" >&2
+    printf 'step 20 leaves by three doors, already provisioned, handed to step 30,\n' >&2
+    printf 'and finished, and each has to journal what it built: %s\n' "$output" >&2
     return 1
   }
 }

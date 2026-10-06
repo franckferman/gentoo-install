@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — take the wrapped LUKS key off the machine
+# gentoo-install, take the wrapped LUKS key off the machine
 # ----------------------------------------------------------------------------
 # The key file lives on the machine's own EFI partition: if the disk dies, it
 # dies with it. What matters is not copying a file, it is copying a file that
@@ -36,8 +36,8 @@ init_err_log() {
   # replace with a symlink before this runs, and these tools are run as root:
   # the `: >"$ERR_LOG"` further down then truncates whatever it points at, and
   # the chmod beside it changes that file's mode. The installer learned this
-  # one the hard way — `--log-file /dev/null` under sudo reached
-  # `chmod 0600 /dev/null` and left the machine without a working shell — and
+  # one the hard way, `--log-file /dev/null` under sudo reached
+  # `chmod 0600 /dev/null` and left the machine without a working shell, and
   # the tools never did.
   #
   # rm unlinks the symlink itself and never follows it. The create that
@@ -368,7 +368,7 @@ resolve_device() {
 }
 
 on_encrypted_volume() {
-  # True when this path sits on a logical volume inside a LUKS container —
+  # True when this path sits on a logical volume inside a LUKS container -
   # that is, on the machine being backed up rather than on the medium the
   # operator arrived with. Args: $1 = source device of the mountpoint.
   local src="$1" group pv
@@ -392,7 +392,7 @@ journal_key_path() {
   #
   # Two journal entries are needed and neither is enough alone. crypt.keyfile is
   # the path the initramfs is told, and that path is relative to the root of the
-  # filesystem that carries it — the ESP — because rd.luks.key names it that
+  # filesystem that carries it, the ESP, because rd.luks.key names it that
   # way. disk.esp_mount is where that filesystem is mounted in the installed
   # system. So a key recorded as /efi/luks-key.gpg with an ESP at /boot is
   # /boot/efi/luks-key.gpg to anything walking the installed tree, and reading
@@ -435,7 +435,7 @@ resolve_key() {
 
   # What the installer recorded, before what this tool would guess: the two
   # candidates below are a convention, and the journal is a fact about this
-  # machine. It is still only tried, never trusted — a journal from an install
+  # machine. It is still only tried, never trusted, a journal from an install
   # that was later changed by hand names a file that is not there.
   recorded="$(journal_key_path)"
   if [[ -n "$recorded" && -f "${ROOT_PREFIX}${recorded}" ]]; then

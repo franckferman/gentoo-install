@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — crypt variant: none
+# gentoo-install, crypt variant: none
 # ----------------------------------------------------------------------------
 # No encryption. The variant exists so that the step still runs, still prints,
 # and still records what was decided: a step that disappears when a feature is
 # off leaves the operator wondering whether it was skipped or forgotten. This
 # one says, in as many words, that the disk will be readable by whoever ends up
-# holding it — and then does nothing at all, which is the whole point.
+# holding it, and then does nothing at all, which is the whole point.
 #
 # Usage:  crypt = none        (sourced by lib/crypt.sh, never executed)
 #
@@ -26,7 +26,7 @@ crypt_variant_requires() {
 }
 
 crypt_variant_check() {
-  # A device is not required — there is nothing to encrypt — but if one is
+  # A device is not required, there is nothing to encrypt, but if one is
   # known, its current state is worth reporting before the plan is printed.
   if crypt_resolve_device >/dev/null 2>&1; then
     CRYPT_DEVICE="$(crypt_resolve_device)"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — step 95: the last five checks, the recap, the release
+# gentoo-install, step 95: the last five checks, the recap, the release
 # ----------------------------------------------------------------------------
 # The only step that builds nothing. It asks whether what the previous steps
 # built will actually come back up, says what is left to do by hand, releases
@@ -9,8 +9,8 @@
 # The check that pays for this file is the initramfs one. An image without the
 # modules the encryption variant needs produces a machine that stops at a
 # dracut prompt with no root and no explanation, and diagnosing that from a
-# LiveUSB costs an hour. So it is asked of the image itself — lsinitrd when
-# there is one, the cpio archive when there is not — and never of the
+# LiveUSB costs an hour. So it is asked of the image itself, lsinitrd when
+# there is one, the cpio archive when there is not, and never of the
 # configuration that was meant to produce it.
 #
 # The reboot is a tri-state and never happens on its own. Win-PostInstall ends
@@ -128,7 +128,7 @@ _fin_verdict() {
   esac
   printf '  %2d/%2d  %s[%s]%s %-24s %s\n' \
     "$_FIN_INDEX" "$_FIN_TOTAL" "$colour" "$status" "$C_0" "$title" "$detail" >&2
-  _journal "[${status}]" "finalize ${key}: ${title} — ${detail}"
+  _journal "[${status}]" "finalize ${key}: ${title}, ${detail}"
 }
 
 _fin_note() {
@@ -169,7 +169,7 @@ _fin_esp_mount() {
 _fin_root() {
   # Where the installed system is mounted. Four sources in falling order of
   # authority: the setting, what step 50 recorded, what step 20 recorded, the
-  # default. The journal matters here more than anywhere else — after a
+  # default. The journal matters here more than anywhere else, after a
   # --resume the whole install happened in another process, and CFG knows
   # nothing about it. A returned value, so stdout.
   #
@@ -236,7 +236,7 @@ _fin_size_kib() {
 _fin_wanted_modules() {
   # The initramfs modules this machine's root cannot be reached without, one
   # per line. Composed from the same two facts step 70 composed its dracut
-  # configuration from — the encryption variant and the layout — because the
+  # configuration from, the encryption variant and the layout, because the
   # question here is whether the image matches the plan, and two different
   # ideas of the plan would make the answer meaningless.
   local crypt
@@ -248,8 +248,8 @@ _fin_wanted_modules() {
   # topology, not to the encryption. Asking for it on a plain LUKS root made
   # dracut refuse to build at all, and expecting it here made a correct image
   # read as "1 of 3 modules missing". Twice now these two steps have drifted on
-  # this list; they derive it separately on purpose — a check that trusted the
-  # builder would agree with it about a mistake — so the rule is what has to
+  # this list; they derive it separately on purpose, a check that trusted the
+  # builder would agree with it about a mistake, so the rule is what has to
   # match, not the code.
   if [[ "$crypt" != "none" ]]; then
     mods+=(crypt dm)
@@ -296,7 +296,7 @@ _fin_read_installed_kernel() {
 }
 
 # --------------------------------------------------------------------------- #
-#  1 — a kernel, and not an empty file where one should be                    #
+#  1, a kernel, and not an empty file where one should be                    #
 # --------------------------------------------------------------------------- #
 _fin_check_kernel() {
   local root="$1" kib
@@ -341,7 +341,7 @@ _fin_check_kernel() {
 # --------------------------------------------------------------------------- #
 # Three ways, in falling order of authority. lsinitrd is dracut asking dracut,
 # and it is the only one that returns module names. Failing that the cpio
-# archive is listed and the modules are inferred from what is in it — the
+# archive is listed and the modules are inferred from what is in it, the
 # absence of a cryptsetup binary is proof that the image cannot open a LUKS
 # container, whatever any configuration file claims.
 _fin_magic() {
@@ -365,7 +365,7 @@ _fin_segment_list() {
     04226d18*) filter=(lz4 -dc) ;;
     894c5a4f*) filter=(lzop -dc) ;;
     425a68*) filter=(bzip2 -dc) ;;
-    3037303730*) filter=(cat) ;; # "07070" — an uncompressed cpio archive
+    3037303730*) filter=(cat) ;; # "07070", an uncompressed cpio archive
     *) return 1 ;;
   esac
 
@@ -459,8 +459,8 @@ _fin_lsinitrd() {
   # lsinitrd's module list, one name per line, and nothing else.
   # Args: $1 = chroot root ("" to run here), $2.. = the argv.
   #
-  # Two details, and both have teeth. lsinitrd wraps the list in a banner —
-  # "Image: <path>: 6.1M", a rule of equals signs, "Version:" — so without the
+  # Two details, and both have teeth. lsinitrd wraps the list in a banner -
+  # "Image: <path>: 6.1M", a rule of equals signs, "Version:", so without the
   # filter those words become module names. And on an image it cannot open it
   # prints that same banner with an empty list and exits 4, which is how "this
   # file is not an initramfs" turns into "every module is missing" and a FAIL
@@ -484,8 +484,8 @@ _fin_read_initrd() {
   #
   # It fills globals instead of printing, and that is not a style choice.
   # `payload="$(_fin_read_initrd ...)"` runs the function in a subshell, and
-  # the method it recorded — the one thing that says whether the payload is a
-  # list of module names or a list of file paths — dies with that subshell,
+  # the method it recorded, the one thing that says whether the payload is a
+  # list of module names or a list of file paths, dies with that subshell,
   # leaving the caller to grep module names for a cryptsetup binary and
   # conclude that a perfectly good image is missing crypt. lib/core.sh
   # documents the same trap for its file writers and lib/crypt.sh for
@@ -503,7 +503,7 @@ _fin_read_initrd() {
     fi
   fi
 
-  # The target has dracut installed — it is what built this image — and the
+  # The target has dracut installed, it is what built this image, and the
   # chroot is still mounted at this point in the run, so its own lsinitrd is
   # available even when the live medium carries none.
   if [[ "$root" != "/" && -n "$rel" && "$DRY_RUN" != "yes" ]] \
@@ -525,7 +525,7 @@ _fin_read_initrd() {
 }
 
 # --------------------------------------------------------------------------- #
-#  2 — the initramfs, and whether it can open the container                   #
+#  2, the initramfs, and whether it can open the container                   #
 # --------------------------------------------------------------------------- #
 _fin_check_initramfs() {
   local root="$1" crypt kib module verdict
@@ -573,7 +573,7 @@ _fin_check_initramfs() {
     || [[ -z "$_FIN_INITRD_PAYLOAD" ]]; then
     _fin_verdict WARN initramfs "Initramfs" "${_FIN_KINITRD}, contents unreadable"
     _fin_note "Neither lsinitrd nor the cpio archive could be read here, so"
-    _fin_note "whether ${wanted[*]} made it in is unproven — not proven wrong."
+    _fin_note "whether ${wanted[*]} made it in is unproven, not proven wrong."
     _fin_note "This is the one check worth repeating by hand before rebooting:"
     _fin_fix "lsinitrd ${root}${_FIN_KINITRD} --mod"
     _fin_fix "chroot ${root} lsinitrd ${_FIN_KINITRD} --mod"
@@ -585,13 +585,13 @@ _fin_check_initramfs() {
   # A systemd initramfs does not call cryptsetup. It starts
   # systemd-cryptsetup@<name>.service, generated from rd.luks.uuid= by
   # systemd-cryptsetup-generator, and dracut ships that as a module of its own
-  # — 71systemd-cryptsetup — which it includes only when
+  #, 71systemd-cryptsetup, which it includes only when
   # /usr/lib/systemd/systemd-cryptsetup exists. That binary needs
   # sys-apps/systemd[cryptsetup], a flag no stage3 carries.
   #
   # Measured on the first --init systemd install this project ever made: the
   # image held crypt, crypt-lib, dm and systemd, every module this check asked
-  # for was present, it reported PASS — and the machine waited for
+  # for was present, it reported PASS, and the machine waited for
   # /dev/mapper/gentoo for ever behind
   #
   #     Failed to start systemd-cryptsetup@luks\x2d…service: Unit … not found.
@@ -652,7 +652,7 @@ _fin_check_initramfs() {
 }
 
 # --------------------------------------------------------------------------- #
-#  3 — something the firmware will actually pick up                           #
+#  3, something the firmware will actually pick up                           #
 # --------------------------------------------------------------------------- #
 _fin_find_efi() {
   # Args: $1 = ESP directory, $2 = case-insensitive name pattern.
@@ -741,7 +741,7 @@ _fin_check_bootentry() {
     uki)
       # One file is the whole boot path: kernel, initramfs and command line in a
       # single PE binary. There is no loader to find and no configuration to
-      # parse, so the check is that the image is on the ESP — and that it is at
+      # parse, so the check is that the image is on the ESP, and that it is at
       # the fallback path, because a UKI reachable only through an NVRAM entry
       # has given up the property it was chosen for.
       # EFI/Linux, and not any .efi on the partition: an ESP that carried GRUB
@@ -766,7 +766,7 @@ _fin_check_bootentry() {
       fi
       # The same image, and not merely a file with the right name. An ESP that
       # carried GRUB keeps GRUB's own EFI/BOOT/BOOTX64.EFI, and with
-      # boot_removable = no this variant writes nothing there — so the check
+      # boot_removable = no this variant writes nothing there, so the check
       # found a fallback, called it "the unified kernel image at the fallback
       # path", and a firmware with nothing in NVRAM would have started the
       # other loader looking for a grub.cfg this install never wrote.
@@ -779,7 +779,7 @@ _fin_check_bootentry() {
         return 0
       fi
       _fin_verdict PASS bootentry "Boot entry" "unified kernel image at the fallback path"
-      _fin_note "${primary#"$esp"} — kernel, initramfs and command line in one"
+      _fin_note "${primary#"$esp"}, kernel, initramfs and command line in one"
       _fin_note "binary, started with no NVRAM entry and no loader in between."
       return 0
       ;;
@@ -831,7 +831,7 @@ _fin_check_bootentry() {
 
   # An NVRAM entry lives in the firmware of the machine running this check, not
   # on the disk being checked. When the target is some other disk, that entry
-  # says nothing about whether the target can boot — and counting it as proof is
+  # says nothing about whether the target can boot, and counting it as proof is
   # exactly how a run reported a healthy "Boot entry" for an image whose ESP
   # held no loader any firmware would look for. The image then dropped straight
   # to PXE on its first power-on.
@@ -883,7 +883,7 @@ _fin_check_bootentry() {
     # how a real warning stops being read.
     #
     # The test is on the file rather than on boot_removable, because bootctl
-    # installs the removable copy whether or not anyone asked — so keying on the
+    # installs the removable copy whether or not anyone asked, so keying on the
     # setting warned about a systemd-boot install that was perfectly fine.
     if [[ -n "$(_fin_find_efi "$esp" 'bootx64.efi' || true)" ]]; then
       _fin_verdict PASS bootentry "Boot entry" "${variant} on the removable path, no entry needed"
@@ -912,7 +912,7 @@ _fin_check_bootentry() {
 }
 
 # --------------------------------------------------------------------------- #
-#  4 — fstab against the partitions that exist                                #
+#  4, fstab against the partitions that exist                                #
 # --------------------------------------------------------------------------- #
 _fin_fstab_rows() {
   # "spec<TAB>target<TAB>type" for every real row. A returned value.
@@ -946,7 +946,7 @@ _fin_check_fstab() {
   if [[ ! -f "$fstab" ]]; then
     _fin_verdict FAIL fstab "fstab" "no ${fstab}"
     _fin_note "Without it the installed system mounts nothing but the root the"
-    _fin_note "kernel command line names — no /boot, no ESP, no separate /home."
+    _fin_note "kernel command line names, no /boot, no ESP, no separate /home."
     _fin_fix "./gentoo-install.sh --steps 90"
     return 0
   fi
@@ -980,14 +980,14 @@ _fin_check_fstab() {
   if [[ "$has_root" == "no" ]]; then
     _fin_verdict FAIL fstab "fstab" "${row_count} entries, none for /"
     _fin_note "Nothing describes the root filesystem, so it stays mounted with"
-    _fin_note "whatever options the initramfs used — read-only, in practice."
+    _fin_note "whatever options the initramfs used, read-only, in practice."
     _fin_fix "./gentoo-install.sh --steps 90"
     return 0
   fi
 
   # The other direction: a filesystem mounted here and absent from the file is
   # a filesystem the installed system will not mount. An ESP missing from fstab
-  # is the expensive one — the machine boots, and the next kernel update writes
+  # is the expensive one, the machine boots, and the next kernel update writes
   # into an empty directory on the root filesystem instead.
   if have findmnt; then
     # SOURCE comes along so that pseudo-filesystems can be told apart from
@@ -1040,14 +1040,14 @@ _fin_check_fstab() {
 
   _fin_verdict PASS fstab "fstab" "${row_count} entries, every UUID resolves"
   if ! have findmnt; then
-    _fin_note "findmnt is absent, so the reverse half — is anything mounted that"
-    _fin_note "the file does not describe — was not asked."
+    _fin_note "findmnt is absent, so the reverse half, is anything mounted that"
+    _fin_note "the file does not describe, was not asked."
   fi
   return 0
 }
 
 # --------------------------------------------------------------------------- #
-#  5 — a way in, once it has booted                                           #
+#  5, a way in, once it has booted                                           #
 # --------------------------------------------------------------------------- #
 _fin_password_accounts() {
   # Accounts with a usable password hash, one name per line. A returned value.
@@ -1160,7 +1160,7 @@ _fin_recap_installed() {
   layout="$(_fin_recorded disk.layout)"
   if [[ -n "$layout" ]]; then
     # disk.root_fstype and disk.vg_name, which is what step 20 writes. This
-    # asked for disk.filesystem and disk.vg — two of the four names step 20's
+    # asked for disk.filesystem and disk.vg, two of the four names step 20's
     # own comment lists as the wrong ones. The writer was corrected and this
     # reader was not, so the last screen of every LVM install read
     # "server, unknown fs, LVM group " with the group left blank, about two
@@ -1212,7 +1212,7 @@ _fin_recap_todo() {
 _fin_recap_secrets() {
   # The one screen an operator must not scroll past. A passphrase that was
   # typed once, an hour ago, and never written down is a machine that is lost
-  # at the next power-on — there is no recovery path for a LUKS container.
+  # at the next power-on, there is no recovery path for a LUKS container.
   local crypt slots dir name
   crypt="$(_fin_crypt)"
 
@@ -1223,7 +1223,7 @@ _fin_recap_secrets() {
 
   warn "before you reboot, write these down somewhere that is not this machine:"
   _fin_note "the LUKS passphrase for $(_fin_recorded crypt.device "the container")."
-  _fin_note "Nothing recovers it — not this installer, not Gentoo, not the TPM."
+  _fin_note "Nothing recovers it, not this installer, not Gentoo, not the TPM."
 
   slots="$(_fin_recorded crypt.slots)"
   if [[ -n "$slots" ]]; then
@@ -1247,7 +1247,7 @@ _fin_recap_secrets() {
       ;;
     passphrase)
       _fin_note "You will be asked for it at every boot, on a console that comes"
-      _fin_note "up with the $(target_fact keymap system.keymap "us") keymap — type it there before"
+      _fin_note "up with the $(target_fact keymap system.keymap "us") keymap, type it there before"
       _fin_note "trusting that a non-ASCII character survives."
       ;;
     *) ;;
@@ -1268,7 +1268,7 @@ _fin_recap_next() {
   _fin_fix "emerge --sync && emerge --ask --update --deep --newuse @world"
   # Not "--steps 50", which is what this said and which cannot work: the run
   # releases everything it mounted when it ends, so that invocation mounts the
-  # target, prepares it, prints how to enter it, and unmounts it — leaving an
+  # target, prepares it, prints how to enter it, and unmounts it, leaving an
   # empty directory and an operator typing chroot into nothing. Step 50 does
   # reattach a target, but only for the steps that follow it in the same run.
   # Going back in by hand is what the rescue tools are for.
@@ -1316,7 +1316,7 @@ _fin_umount_root() {
 
 _fin_close_container() {
   # The last layer of the stack this install built: an open LUKS mapping on a
-  # tree that is no longer mounted. Journal-driven, like everything else here —
+  # tree that is no longer mounted. Journal-driven, like everything else here -
   # a name this run did not record is a name this run did not open.
   local name
   name="$(target_fact crypt_name crypt.name "")"
@@ -1403,7 +1403,7 @@ _fin_release() {
 }
 
 # --------------------------------------------------------------------------- #
-#  The reboot — a tri-state, and never taken on its own                       #
+#  The reboot, a tri-state, and never taken on its own                       #
 # --------------------------------------------------------------------------- #
 _fin_reboot() {
   # Reached only with an empty _FIN_FAILED: the caller returns before this when
@@ -1414,7 +1414,7 @@ _fin_reboot() {
 
   # First question: would this reboot even enter the target? On a live medium,
   # yes. Reinstalling the machine we are running on, yes. Anywhere else the
-  # reboot restarts the running system and enters nothing — and that is how a
+  # reboot restarts the running system and enters nothing, and that is how a
   # working machine got rebooted into a firmware entry pointing at a loop
   # device that no longer existed.
   if ! disk_may_write_firmware_state "$target"; then
@@ -1451,7 +1451,7 @@ _fin_reboot() {
       ;;
   esac
 
-  warn "rebooting in ${_FIN_REBOOT_DELAY}s — Ctrl-C now if that was not the answer"
+  warn "rebooting in ${_FIN_REBOOT_DELAY}s, Ctrl-C now if that was not the answer"
   run_cmd sleep "$_FIN_REBOOT_DELAY"
   run_cmd reboot
 }

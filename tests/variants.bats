@@ -2,7 +2,7 @@
 # The three variants nothing had ever run: kernel/genkernel, kernel/manual and
 # the removable path of boot/efistub.
 #
-# They read clean — the vocabularies they compare against (crypt_family's
+# They read clean, the vocabularies they compare against (crypt_family's
 # "keyfile", target_topology's "lvm") are the right ones, the dracut config is
 # written before the variant builds, and the impossible combinations are
 # refused with the reason. None of that was exercised, and none of it was under
@@ -122,8 +122,8 @@ _plan() {
 
 @test "the grub.cfg checker is looked for in the target before this machine" {
   # grub-script-check belongs to sys-boot/grub, which step 80 has just
-  # installed in the target. It was asked of the host — `have` reads the
-  # installer's own PATH — and a live medium need not carry grub at all, so the
+  # installed in the target. It was asked of the host, `have` reads the
+  # installer's own PATH, and a live medium need not carry grub at all, so the
   # one check standing between a grub.cfg that does not parse and a rescue
   # prompt was skipped with a warning. It never showed up on this bench because
   # this bench is a Gentoo box with grub on it.
@@ -184,9 +184,9 @@ _plan() {
 }
 
 @test "signing in place strips what is already there first" {
-  # sbsign appends; it does not replace. Signing an image in place — what
+  # sbsign appends; it does not replace. Signing an image in place, what
   # happens when the ESP is at /boot and the kernel is already where the
-  # loader reads it — left one more signature per run of step 80. Measured on
+  # loader reads it, left one more signature per run of step 80. Measured on
   # a real PE binary: four runs, four signatures. And after rotating the key
   # pair the image still verified against the retired certificate.
   local dir
@@ -276,8 +276,8 @@ _plan() {
 }
 
 @test "no file comparison outside files_identical calls cmp" {
-  # cmp comes from diffutils and the Gentoo minimal ISO — the medium this
-  # installer is written for — does not carry it. files_identical exists
+  # cmp comes from diffutils and the Gentoo minimal ISO, the medium this
+  # installer is written for, does not carry it. files_identical exists
   # because of that, with the story in its own comment; two callers had never
   # been moved over. One of them decided whether a wrapped LUKS key file on
   # the ESP belonged to another container.
@@ -292,7 +292,7 @@ _plan() {
 
 @test "an identical key file is not taken for another container's" {
   # `! cmp -s` with no cmp reads as "these differ", so a rerun of step 30 on
-  # the ISO took the key it had just written for a stranger's — and under
+  # the ISO took the key it had just written for a stranger's, and under
   # --on-conflict refuse that stops the run.
   local dir
   dir="$(gi_tmp)"

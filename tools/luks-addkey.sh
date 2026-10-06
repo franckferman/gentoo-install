@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — add or remove a LUKS keyslot
+# gentoo-install, add or remove a LUKS keyslot
 # ----------------------------------------------------------------------------
 # Adds a passphrase into a free keyslot, and takes one away only after another
 # slot has been opened with the material at hand, here and now. No slot is ever
@@ -45,8 +45,8 @@ init_err_log() {
   # replace with a symlink before this runs, and these tools are run as root:
   # the `: >"$ERR_LOG"` further down then truncates whatever it points at, and
   # the chmod beside it changes that file's mode. The installer learned this
-  # one the hard way — `--log-file /dev/null` under sudo reached
-  # `chmod 0600 /dev/null` and left the machine without a working shell — and
+  # one the hard way, `--log-file /dev/null` under sudo reached
+  # `chmod 0600 /dev/null` and left the machine without a working shell, and
   # the tools never did.
   #
   # rm unlinks the symlink itself and never follows it. The create that
@@ -458,7 +458,7 @@ lands_on_the_esp() {
   # Two tests, because either one alone has a hole. The mountpoint, taken from
   # the journal and then from the two conventions, catches an ESP that is not
   # mounted right now. The filesystem type catches an ESP mounted somewhere
-  # this list does not name — and it is the honest test in its own right: a
+  # this list does not name, and it is the honest test in its own right: a
   # passphrase does not belong on a filesystem that has no permissions to
   # protect it with. Args: $1 = a resolved directory.
   local dir="$1" esp fstype
@@ -593,7 +593,7 @@ clevis_slots() {
   # free the day it was made everywhere else.
   #
   # All of them, not the first. This read `head -n 1`, and clevis is built to
-  # hold several — a tpm2 pin for the machine that unlocks itself and a tang
+  # hold several, a tpm2 pin for the machine that unlocks itself and a tang
   # pin for the one that asks the network is its own documented shape. With
   # two bindings the refusal below compared the slot being removed against the
   # first one only, so `remove --slot <the second>` killed the keyslot and
@@ -624,7 +624,7 @@ slot_label() {
     echo "the clevis key sealed in the TPM"
   elif [[ "$slot" == "0" ]]; then
     # Named by its role, not by one encryption variant's shape: on a passphrase
-    # install — the installer's default — there is no wrapped key file at all,
+    # install, the installer's default, there is no wrapped key file at all,
     # and calling slot 0 that told the operator their machine was something it
     # is not.
     echo "the everyday way in: a passphrase, or a wrapped key file"
@@ -1001,7 +1001,7 @@ write_new_passphrase_out() {
   # The ESP travels with the machine, and it is where luks-key.gpg lives. A
   # passphrase left there ships with the disk it is supposed to protect.
   #
-  # This tested for "/boot/efi" anywhere in the path — the layout of the
+  # This tested for "/boot/efi" anywhere in the path, the layout of the
   # machine this tooling grew up on. gentoo-install mounts the ESP at /boot,
   # so on a machine it installed the refusal never fired and the passphrase
   # was written onto the partition the firmware reads before anything is
@@ -1260,8 +1260,8 @@ do_remove() {
   # away.
   if [[ "$target" == "0" ]]; then
     err "Slot 0 is never removed"
-    err "  It is the everyday way into this machine — the passphrase, or the"
-    err "  key a wrapped file holds — and removing it locks the container"
+    err "  It is the everyday way into this machine, the passphrase, or the"
+    err "  key a wrapped file holds, and removing it locks the container"
     err "  Add the new key first, prove it opens, then remove the old slot"
     exit "${EXIT_FAILURE}"
   fi

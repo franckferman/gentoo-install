@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — bootloader variant: uki (unified kernel image)
+# gentoo-install, bootloader variant: uki (unified kernel image)
 # ----------------------------------------------------------------------------
 # One signed EFI binary carrying the kernel, the initramfs and the command line
 # together, started by the firmware with nothing in between.
@@ -10,8 +10,8 @@
 # entry pointing at it; efistub needs that entry even more, because the entry is
 # where its command line and its initrd= live. An NVRAM entry is firmware state:
 # it can be overwritten by another operating system's installer, cleared by a
-# firmware update, lost with a dead CMOS battery, or — as happened to the
-# machine this project was written on — replaced by an installer aimed at some
+# firmware update, lost with a dead CMOS battery, or, as happened to the
+# machine this project was written on, replaced by an installer aimed at some
 # other disk. When it goes, a perfectly intact system stops booting.
 #
 # A unified kernel image at \EFI\BOOT\BOOTX64.EFI needs no entry at all. That is
@@ -57,7 +57,7 @@ boot_uki_stub() {
 }
 
 boot_uki_name() {
-  # <label>-<version>.efi — the version is in the name so that two kernels can
+  # <label>-<version>.efi, the version is in the name so that two kernels can
   # sit on the ESP at once, which is what makes a fallback entry possible.
   # Args: $1 = kernel version.
   printf '%s-%s.efi\n' "$(boot_label)" "$1"
@@ -86,7 +86,7 @@ boot_uki_packages() {
   #
   # and the step failed. Measured inside that target afterwards:
   # sys-apps/systemd-260.1-r2 is installed, its IUSE carries boot and ukify,
-  # its USE carries kernel-install and *not* boot — so the stub is absent, and
+  # its USE carries kernel-install and *not* boot, so the stub is absent, and
   # it is the same flag on the package that is already there that puts it back.
   if [[ "$(target_init)" == "systemd" ]] \
     && kernel_pkg_installed "$root" "sys-apps/systemd"; then
@@ -107,7 +107,7 @@ boot_uki_packages() {
     return 0
   fi
 
-  # OpenRC. The stub comes from systemd-utils, and only with the boot flag —
+  # OpenRC. The stub comes from systemd-utils, and only with the boot flag,
   # which the ebuild will not accept without kernel-install beside it. The
   # systemd-boot variant learned that the hard way; this one is written knowing
   # it.
@@ -164,7 +164,7 @@ boot_uki_build() {
   }
 
   # --kernel-cmdline is *added* to the kernel_cmdline the configuration files
-  # already carry, not substituted for it — and step 70 writes exactly this
+  # already carry, not substituted for it, and step 70 writes exactly this
   # line into /etc/dracut.conf.d/70-gentoo-install.conf, because a normal
   # initramfs needs it there. Given both, dracut wrote both, and the .cmdline
   # section of the image held the line twice:
@@ -177,7 +177,7 @@ boot_uki_build() {
   # takes is not a thing this project should be leaving to chance.
   #
   # So it is passed only when the target's own configuration does not already
-  # say precisely it — which is also the case where it matters, a --steps 80
+  # say precisely it, which is also the case where it matters, a --steps 80
   # against a tree step 70 never configured.
   local -a argv=(dracut --force --uefi --kver "$version" --uefi-stub "$stub")
   local conf_cmdline=""
@@ -208,7 +208,7 @@ boot_uki_build() {
 }
 
 boot_uki_write_fallback() {
-  # \EFI\BOOT\BOOTX64.EFI — the reason to build a UKI in the first place.
+  # \EFI\BOOT\BOOTX64.EFI, the reason to build a UKI in the first place.
   #
   # Written unless the operator turned it off, and not only when boot_removable
   # asks: an image that needs an NVRAM entry to be found gives up the one
@@ -247,7 +247,7 @@ boot_uki_write_fallback() {
     err "       df -h ${root}${esp_mount}   says whether the ESP is full"
     return 1
   fi
-  ok "fallback: ${dst} — started by a firmware with nothing in NVRAM"
+  ok "fallback: ${dst}, started by a firmware with nothing in NVRAM"
 }
 
 boot_uki_verify() {

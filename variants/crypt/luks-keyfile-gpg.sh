@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — crypt variant: luks-keyfile-gpg
+# gentoo-install, crypt variant: luks-keyfile-gpg
 # ----------------------------------------------------------------------------
 # LUKS2 opened by a long random key that never exists in the clear on disk. The
 # key is drawn, piped straight into a GPG envelope, and the envelope is what
@@ -10,7 +10,7 @@
 # This is the shape the internal installer uses, and the reason for it is the
 # TPM: a key held in a file can be handed to clevis and sealed, while a key
 # that only exists in someone's head cannot. On its own it buys something
-# else — the same passphrase can open a fleet whose disks all carry different
+# else, the same passphrase can open a fleet whose disks all carry different
 # keys, and a key can be escrowed without escrowing a passphrase.
 #
 # The envelope sits on an unencrypted FAT partition and that is not a mistake:
@@ -42,7 +42,7 @@ _kg_key_host_path() {
   #
   # It did. install(1) was handed /boot/efi/luks-key.gpg with no prefix, so an
   # install run from a live medium wrote the target's key file onto the live
-  # medium's own EFI partition — and run on a working machine, onto that
+  # medium's own EFI partition, and run on a working machine, onto that
   # machine's. It happened here: a wrapped key for a throwaway loop image landed
   # in this laptop's /boot/efi, next to its bootloader.
   local root
@@ -76,7 +76,7 @@ crypt_variant_check() {
   crypt_require_device || return 1
 
   # The directory as this machine sees it, which is not the same string.
-  # crypt_key_dir is a path in the installed system — /boot/efi — and this
+  # crypt_key_dir is a path in the installed system, /boot/efi, and this
   # tested it against the running filesystem. On the machine this project was
   # written on that directory exists, so the check passed and nobody noticed;
   # on the Gentoo minimal ISO there is no /boot/efi, and the variant refused
@@ -89,7 +89,7 @@ crypt_variant_check() {
   # install there is not: step 20 partitions and hands over *before* it formats
   # anything, because the LUKS header has to exist before a filesystem does. At
   # this moment the ESP is unformatted, the target root is unmounted, and this
-  # directory cannot exist — it is created by _kg_install_key at deploy time,
+  # directory cannot exist, it is created by _kg_install_key at deploy time,
   # after step 30 has made the filesystems and mounted them.
   #
   # Demanding it here made crypt = luks-keyfile-gpg impossible on a plain full
@@ -110,7 +110,7 @@ crypt_variant_check() {
     err "crypt_key_dir does not exist: ${host_dir}"
     err "       crypt_key_dir is ${dir} in the installed system, which is"
     err "       ${host_dir} from here"
-    err "       the target is mounted, so the ESP should be too — normally by"
+    err "       the target is mounted, so the ESP should be too, normally by"
     err "       step 20, or by step 50 on a second invocation"
     err "       example:  crypt_key_dir = /boot/efi   with --root /mnt/gentoo"
     return 1
@@ -167,7 +167,7 @@ crypt_variant_show() {
   log "$(printf '  key file  %s' "$key")"
   log "$(printf '  slot %-3s  the wrapped key: 4096 random bytes, base64, in a' \
     "${CFG[crypt_primary_slot]}")"
-  log "            symmetric GPG envelope — the key itself is never written"
+  log "            symmetric GPG envelope, the key itself is never written"
   log "            anywhere in the clear, it goes from the random source into"
   log "            gpg and no further"
   if [[ "${CFG[crypt_recovery]}" == "yes" ]]; then
@@ -181,7 +181,7 @@ crypt_variant_show() {
   fi
   warn "${key} is on an unencrypted partition and readable by anyone"
   warn "       that is by design: without the passphrase it is inert"
-  warn "       it is also the only copy of what opens slot ${CFG[crypt_primary_slot]} — copy it"
+  warn "       it is also the only copy of what opens slot ${CFG[crypt_primary_slot]}, copy it"
   warn "       off this machine before the machine leaves your hands"
   if crypt_is_luks "$dev"; then
     crypt_show_existing_header "$dev"
@@ -308,7 +308,7 @@ _kg_install_key() {
 
   # Belt and braces after the prefix was found missing: this file is the only
   # thing that opens the container, and a path that escapes the target writes it
-  # onto whatever machine is running the installer — a live medium's EFI
+  # onto whatever machine is running the installer, a live medium's EFI
   # partition, or a working laptop's, next to its bootloader. Refuse rather than
   # write outside the tree we were given.
   if [[ "${root%/}" != "" && "$dst" != "${root%/}"/* ]]; then
@@ -321,8 +321,8 @@ _kg_install_key() {
 
   # files_identical, not `cmp -s`: cmp comes from diffutils and the Gentoo
   # minimal ISO does not carry it. A missing cmp fails, `! cmp` then reads as
-  # "these differ", and this file's own copy — byte for byte the same one, on a
-  # rerun of step 30 — was taken for another container's. Under
+  # "these differ", and this file's own copy, byte for byte the same one, on a
+  # rerun of step 30, was taken for another container's. Under
   # --on-conflict refuse that is a run stopped by the words "it belongs to
   # another container; this one would not open", about the key it just wrote.
   if [[ -e "$dst" ]] && ! files_identical "$src" "$dst"; then

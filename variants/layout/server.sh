@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — layout variant: server
+# gentoo-install, layout variant: server
 # ----------------------------------------------------------------------------
 # LVM, with /var and /var/log on volumes of their own. The reason is one
 # failure mode: a log that runs away, or a package cache that grows for a
@@ -22,7 +22,7 @@ set -euo pipefail
 
 # The about: line says what the shape is for, and never which topology carries
 # it. disk_lvm overrides what a layout asks for, and this line said "LVM;" on a
-# plan the very next line of the report called "no LVM: plain GPT partitions" —
+# plan the very next line of the report called "no LVM: plain GPT partitions" -
 # in the one sentence an operator reads before typing the device path to
 # confirm the erase.
 layout_server() {

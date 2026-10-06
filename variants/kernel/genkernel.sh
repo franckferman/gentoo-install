@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — kernel variant: genkernel
+# gentoo-install, kernel variant: genkernel
 # ----------------------------------------------------------------------------
 # For the operator who wants the kernel compiled here but does not want to
 # answer nine hundred configuration questions. genkernel starts from a working
@@ -9,7 +9,7 @@
 # The thing to know before touching this file: genkernel does not use dracut.
 # Its initramfs reads crypt_root=, root_key= and dolvm, where dracut reads
 # rd.luks.uuid= and rd.luks.key=. Step 70 composes the right dialect because
-# kernel_initramfs_generator() tells it which one to speak — and neither
+# kernel_initramfs_generator() tells it which one to speak, and neither
 # dialect includes clevis, which is why the TPM variant is refused here rather
 # than discovered at the first reboot.
 #

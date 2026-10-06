@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — bootloader variant: GRUB
+# gentoo-install, bootloader variant: GRUB
 # ----------------------------------------------------------------------------
 # The default, because it is the one that boots everything: UEFI and legacy
 # BIOS, an encrypted /boot, a root on LVM, a disk that also carries Windows.
@@ -22,8 +22,8 @@ fi
 _GI_BOOT_GRUB_LOADED=1
 
 boot_grub_needs_cryptodisk() {
-  # GRUB has to unlock the container itself only when what it must read — the
-  # kernel, the initramfs, its own modules — lives inside it. With /boot on the
+  # GRUB has to unlock the container itself only when what it must read, the
+  # kernel, the initramfs, its own modules, lives inside it. With /boot on the
   # ESP or on its own plain partition it never sees the encryption at all, and
   # turning cryptodisk on there only adds a second passphrase prompt.
   local crypt boot_device
@@ -85,7 +85,7 @@ EOF
 
   cat <<'EOF'
 
-# Conservative by default — what each one costs is named next to it.
+# Conservative by default, what each one costs is named next to it.
 #
 # Look for other operating systems and add them to the menu. It mounts every
 # filesystem it finds, including ones belonging to a machine you are only
@@ -168,7 +168,7 @@ boot_grub_run_install() {
     fi
 
     # grub-install writes an NVRAM entry itself, through the efivarfs it finds
-    # in the chroot — and step 50 binds this machine's /sys into the target, so
+    # in the chroot, and step 50 binds this machine's /sys into the target, so
     # on a UEFI host that efivarfs is this machine's. The question of whether
     # firmware state may be touched at all is disk_may_write_firmware_state's,
     # and it is asked here for the same reason step 80 asks it before running
@@ -281,7 +281,7 @@ boot_grub_script_checker() {
   #
   # grub-script-check belongs to sys-boot/grub, which boot_grub_packages has
   # just installed *in the target*. This asked `have`, which looks at the
-  # installer's own PATH, and a live medium need not carry grub at all — so the
+  # installer's own PATH, and a live medium need not carry grub at all, so the
   # one check this whole function exists for was skipped with a warning, and the
   # generated script went in unread. That it never showed up here is the
   # giveaway: this is a Gentoo box with grub installed, so every run took the
@@ -402,7 +402,7 @@ boot_grub_verify() {
   # Where grub-install was told to put the binary. --removable writes the
   # firmware's fallback path and creates no NVRAM entry at all, which is the
   # whole reason to ask for it; checking the other path anyway called a correct
-  # install broken — grub-install had just reported success and BOOTX64.EFI was
+  # install broken, grub-install had just reported success and BOOTX64.EFI was
   # sitting on the ESP.
   if boot_grub_removable; then
     efi_file="${esp}/EFI/BOOT/BOOTX64.EFI"

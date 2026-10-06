@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 #
-# gentoo-install — the resume journal and the precedence of target_fact
+# gentoo-install, the resume journal and the precedence of target_fact
 # ----------------------------------------------------------------------------
 # A Gentoo install compiles a kernel, so an interruption three hours in must not
 # start over. What --resume then reads has to be believed over the plan: the
@@ -129,8 +129,8 @@ load helper
 # --------------------------------------------------------------------------- #
 # The journal is how one step tells the next what it did. With a dry run
 # writing nothing and reading nothing, step 30 stopped at "No device to
-# encrypt" — a message about the operator's disk, printed because of the
-# operator's --dry-run — and steps 70, 75, 80 and 95 fell over behind it. The
+# encrypt", a message about the operator's disk, printed because of the
+# operator's --dry-run, and steps 70, 75, 80 and 95 fell over behind it. The
 # plan they asked to see ended in five failures none of which would happen.
 
 @test "a dry run reads back what it said it would record" {
@@ -178,7 +178,7 @@ load helper
   # The journal is created as root at a path --state-dir chose, and `: >` on a
   # symlink follows it. Proved on a dangling one: the file appeared at the
   # other end. _core_plain_file two lines down already refused to chmod a
-  # symlink — it just did not refuse to create through one.
+  # symlink, it just did not refuse to create through one.
   local dir
   dir="$(gi_tmp)/sj"
   mkdir -p "${dir}/d"
@@ -227,7 +227,7 @@ load helper
 #  The to-do list belongs to the run that wrote it                            #
 # --------------------------------------------------------------------------- #
 # Step 90 records what an operator still has to do by hand, numbered from 1,
-# and step 95 reads them back on the closing screen — which is the point: a
+# and step 95 reads them back on the closing screen, which is the point: a
 # --resume never saw the warnings as they went by. The numbering restarts at 1
 # on every run, so the entries of the previous run had to be forgotten first.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — step 60: Portage — profile, make.conf, tree, package sets
+# gentoo-install, step 60: Portage, profile, make.conf, tree, package sets
 # ----------------------------------------------------------------------------
 # Everything the target's /etc/portage has to say before a single package is
 # built: the profile that matches the init system and the flavour, a make.conf
@@ -8,7 +8,7 @@
 # ebuild tree, the three per-package directories, and the package set that
 # data/packages describes.
 #
-# Two rules carry this file. The profile is never set on trust — the directory
+# Two rules carry this file. The profile is never set on trust, the directory
 # is looked up in the synced tree first, so a profile that is not there is a
 # sentence naming every candidate tried instead of eselect's "invalid profile"
 # on a machine three steps into an install. And make.conf is written, then
@@ -202,7 +202,7 @@ _portage_note_change() {
 }
 
 # --------------------------------------------------------------------------- #
-#  MAKEOPTS — the engine half: it returns a record and says nothing (§7)       #
+#  MAKEOPTS, the engine half: it returns a record and says nothing (§7)       #
 # --------------------------------------------------------------------------- #
 _portage_cpu_count() {
   local cpus=""
@@ -230,8 +230,8 @@ portage_job_record() {
   # -j equal to the core count is the advice everybody repeats and it is how a
   # 32-core machine with 8 GiB dies linking the kernel: the OOM killer takes a
   # compiler process and the build stops with no error worth reading. A
-  # parallel job wants about 2 GiB at link time — rust, llvm and webkit all
-  # do — so the memory budget and the core count are both ceilings and the
+  # parallel job wants about 2 GiB at link time, rust, llvm and webkit all
+  # do, so the memory budget and the core count are both ceilings and the
   # smaller one wins. Swap counts: spilling is slow, being killed is fatal.
   local cpus mem swap total by_mem jobs capped
   cpus="$(_portage_cpu_count)"
@@ -271,7 +271,7 @@ portage_makeopts() {
 
 show_portage_makeopts() {
   # The rendering half: it prints and changes nothing. Showing the arithmetic
-  # is the point — an operator who disagrees with -j4 on a 32-core machine can
+  # is the point, an operator who disagrees with -j4 on a 32-core machine can
   # only argue with a number they can see.
   local explicit record cpus total by_mem jobs capped
   explicit="$(_portage_cfg "" portage_makeopts)"
@@ -442,7 +442,7 @@ _portage_profile_candidates() {
   [[ -n "$wanted" ]] && printf '%s\n' "$wanted"
   [[ -n "$fallbacks" && "$fallbacks" != "-" ]] || return 0
   # `|| [[ -n "$item" ]]`: tr leaves no newline after the last field, and a
-  # bare `read` reports EOF for it — which silently drops the last fallback,
+  # bare `read` reports EOF for it, which silently drops the last fallback,
   # the one that carries the 17.1 profiles a pre-2023 tree still has.
   while IFS= read -r item || [[ -n "$item" ]]; do
     item="${item#"${item%%[![:space:]]*}"}"
@@ -605,7 +605,7 @@ portage_say_hardware_source() {
   # Two of the values in make.conf are facts about the machine running the
   # installer, written into the machine being installed. On a live medium
   # booted on the target they are the same machine and it is exactly right;
-  # with --root, or onto a disk destined for elsewhere, they are not — and
+  # with --root, or onto a disk destined for elsewhere, they are not, and
   # nothing said so. The generated file carried "Detected from lspci" for
   # whoever opened it afterwards; the operator watching the run was told
   # nothing at all.
@@ -686,7 +686,7 @@ portage_grub_platforms() {
 }
 
 # --------------------------------------------------------------------------- #
-#  make.conf — the engine half: it prints a body and touches nothing (§7)      #
+#  make.conf, the engine half: it prints a body and touches nothing (§7)      #
 # --------------------------------------------------------------------------- #
 portage_make_conf_body() {
   local flags makeopts use profile_use extra license tmpdir opts cards platforms
@@ -726,7 +726,7 @@ FCFLAGS="\${COMMON_FLAGS}"
 FFLAGS="\${COMMON_FLAGS}"
 
 # -march=native builds for this exact CPU. The binaries then die with SIGILL
-# on any other machine — including the real one, when the build happened in a
+# on any other machine, including the real one, when the build happened in a
 # VM that hid half the instruction set:
 #     portage_common_flags = "-O2 -pipe -march=native"
 
@@ -854,7 +854,7 @@ EOF
 }
 
 # --------------------------------------------------------------------------- #
-#  package.use, package.accept_keywords, package.license — directories        #
+#  package.use, package.accept_keywords, package.license, directories        #
 # --------------------------------------------------------------------------- #
 _portage_ensure_dir() {
   # Each of the three is a directory here, never a file, so that one subject is
@@ -910,7 +910,7 @@ portage_write_package_use() {
   _portage_ensure_dir "$dir" || return 1
   records="$(_portage_records "$(_portage_cfg "" portage_package_use)")"
   write_file "${dir}/${_PORTAGE_FILE_STEM}" <<EOF
-# gentoo-install — per-package USE flags
+# gentoo-install, per-package USE flags
 # ---------------------------------------------------------------------------
 # One atom per line, then its flags:
 #
@@ -933,7 +933,7 @@ portage_write_accept_keywords() {
   _portage_ensure_dir "$dir" || return 1
   records="$(_portage_records "$(_portage_cfg "" portage_accept_keywords)")"
   write_file "${dir}/${_PORTAGE_FILE_STEM}" <<EOF
-# gentoo-install — testing keywords, per package
+# gentoo-install, testing keywords, per package
 # ---------------------------------------------------------------------------
 # An atom and the keyword it is allowed to use:
 #
@@ -955,7 +955,7 @@ portage_license_records() {
   #     sys-kernel/linux-firmware   # LICENCE: needs @BINARY-REDISTRIBUTABLE
   #
   # is the only place that knows why the grant exists, so it is the place the
-  # grant is taken from — not a literal in this function (DESIGN.md §10).
+  # grant is taken from, not a literal in this function (DESIGN.md §10).
   # Args: $@ = the .list files, in order.
   local file line atom comment group
   for file in "$@"; do
@@ -983,7 +983,7 @@ portage_write_package_license() {
   _portage_ensure_dir "$dir" || return 1
   records="$(portage_license_records "$@")"
   write_file "${dir}/${_PORTAGE_FILE_STEM}" <<EOF
-# gentoo-install — licence grants, per package
+# gentoo-install, licence grants, per package
 # ---------------------------------------------------------------------------
 # ACCEPT_LICENSE in make.conf is "-* @FREE": nothing but free software is
 # accepted globally. Each line below lifts that for exactly one package, and
@@ -997,7 +997,7 @@ EOF
 }
 
 # --------------------------------------------------------------------------- #
-#  Package sets — data/packages/sets.tsv is the inheritance table              #
+#  Package sets, data/packages/sets.tsv is the inheritance table              #
 # --------------------------------------------------------------------------- #
 _portage_sets_tsv() {
   local file
@@ -1054,7 +1054,7 @@ portage_set_chain() {
 
 portage_selected_set() {
   # Which set to install. The flavour and the disk layout share the vocabulary
-  # of data/packages/sets.tsv, so either can name one — but only when the
+  # of data/packages/sets.tsv, so either can name one, but only when the
   # operator actually asked for it, since both carry a default of their own and
   # a plain run must not quietly install a desktop.
   local want candidate
@@ -1131,7 +1131,7 @@ portage_write_set() {
   dir="${root}/etc/portage/sets"
   _portage_ensure_dir "$dir" || return 1
   write_file "${dir}/${_PORTAGE_SET_NAME}" <<EOF
-# gentoo-install — the package set this install asked for: ${name}
+# gentoo-install, the package set this install asked for: ${name}
 # ---------------------------------------------------------------------------
 # Generated from data/packages/sets.tsv and the .list files it names, root set
 # first. Emerging it registers the set in /var/lib/portage/world_sets, so a

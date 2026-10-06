@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — layout variant: custom
+# gentoo-install, layout variant: custom
 # ----------------------------------------------------------------------------
 # The layout the operator wrote, read from the configuration rather than from
 # this file. Two sources, and exactly one of them per run:
@@ -10,7 +10,7 @@
 #
 # The records are the same ones the three built-in layouts use, so a plan can
 # be started from `--disk-layout desktop`, read off the plan table, adjusted
-# and pasted back — see variants/layout/minimal.sh for the grammar.
+# and pasted back, see variants/layout/minimal.sh for the grammar.
 #
 #   disk_volumes = "swap:swap:4G::;root:/:35%/10G/60G:ext4;srv:/srv:rest:xfs"
 #
@@ -44,7 +44,7 @@ layout_custom() {
   # each in turn: two layouts concatenated, two volumes able to claim `rest`,
   # and the plan's own one-line description naming whichever source came
   # second. It is the same refusal stage_file and stage_url get, for the same
-  # reason — they name two different things and guessing which one wins is how
+  # reason, they name two different things and guessing which one wins is how
   # a disk gets partitioned for a layout nobody wrote.
   if [[ -n "$spec" && -n "$file" ]]; then
     err "disk_volumes and disk_volumes_file both name a layout"
@@ -76,7 +76,7 @@ layout_custom() {
   if [[ -n "$file" ]]; then
     # Comments and blank lines dropped here, as the header has always said
     # they were. They went through verbatim, and the record parser happened to
-    # tolerate them — a layout that works because the next reader is forgiving
+    # tolerate them, a layout that works because the next reader is forgiving
     # is one line away from not working.
     while IFS= read -r line || [[ -n "$line" ]]; do
       line="${line#"${line%%[![:space:]]*}"}"

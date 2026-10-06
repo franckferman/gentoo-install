@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — chroot: pseudo-filesystems, entry, exit, command execution
+# gentoo-install, chroot: pseudo-filesystems, entry, exit, command execution
 # ----------------------------------------------------------------------------
 # Mounts what a chroot needs (/proc, /sys, /dev with its pts and shm children,
 # /run and the EFI system partition), copies the resolver configuration in,
@@ -31,7 +31,7 @@ _GI_CHROOT_LOADED=1
 # CHROOT_ROOT is the one piece of state the module carries, exactly as
 # lib/state.sh carries STATE_FILE: chroot_attach() sets it, everything else
 # refuses to act until it is set. The two ownership arrays are the whole point
-# of the module — _GI_CHROOT_OWNED is what chroot_cleanup() may unmount, and
+# of the module, _GI_CHROOT_OWNED is what chroot_cleanup() may unmount, and
 # _GI_CHROOT_ADOPTED is what it must not touch.
 CHROOT_ROOT=""
 _GI_CHROOT_OWNED=()
@@ -52,7 +52,7 @@ readonly CHROOT_ESP_PARTTYPE="c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
 # PATH from /etc/profile but would also print whatever the profile prints, and
 # chroot_capture() needs a clean stdout. Sourcing it with output silenced gives
 # the environment without the noise. `exec "$0" "$@"` then runs the caller's
-# argv untouched — no quoting, no eval, no shell metacharacter surprises.
+# argv untouched, no quoting, no eval, no shell metacharacter surprises.
 # shellcheck disable=SC2016  # single quotes are the point: this text is
 # expanded by the shell inside the chroot, not by this one.
 readonly _GI_CHROOT_PRELUDE='
@@ -68,8 +68,8 @@ exec "$0" "$@"'
 chroot_target() {
   # Where the installed system is mounted. A returned value, so stdout.
   #
-  # GI_TARGET beats the configuration so that a test — or an operator poking at
-  # a second system — can point the module somewhere else without touching CFG.
+  # GI_TARGET beats the configuration so that a test, or an operator poking at
+  # a second system, can point the module somewhere else without touching CFG.
   if [[ -n "${GI_TARGET:-}" ]]; then
     printf '%s\n' "${GI_TARGET%/}"
     return 0
@@ -104,7 +104,7 @@ chroot_esp_mountpoint() {
   # they set one, otherwise where step 20 actually mounted the ESP, otherwise the
   # disk layer's own default. Reading CFG[esp_mount] alone fell through to
   # /boot/efi and mounted the ESP a second time there when step 20 had put it on
-  # /boot — which surfaced as two fstab lines carrying the same UUID.
+  # /boot, which surfaced as two fstab lines carrying the same UUID.
   local value=""
   if declare -F target_fact >/dev/null 2>&1; then
     value="$(target_fact esp_mount disk.esp_mount "")"
@@ -124,7 +124,7 @@ chroot_attach() {
   # Resolved before it is compared, and kept resolved.
   #
   # The test was textual, so "/" and "//" were refused while "/.", "/..",
-  # "/mnt/.." and "/tmp/../" — four other spellings of the same directory —
+  # "/mnt/.." and "/tmp/../", four other spellings of the same directory -
   # went straight through. Every mount below would then have landed on the
   # running system and chroot_cleanup would have unmounted its /proc, /sys and
   # /dev, which is the sentence this refusal already carries and could not
@@ -181,7 +181,7 @@ chroot_verify_target() {
   if ! _chroot_is_mounted "$CHROOT_ROOT"; then
     # Not fatal on its own: a test tree, or a target on the same filesystem,
     # is a legitimate thing to chroot into. It is worth saying out loud.
-    warn "${CHROOT_ROOT} is not a mountpoint — is the target filesystem mounted?"
+    warn "${CHROOT_ROOT} is not a mountpoint, is the target filesystem mounted?"
   fi
 
   if [[ ! -x "${CHROOT_ROOT}/bin/bash" ]]; then
@@ -222,7 +222,7 @@ _chroot_mount() {
 
   if _chroot_is_mounted "$target"; then
     _GI_CHROOT_ADOPTED+=("$target")
-    skip "chroot: ${rel} was already mounted — adopted, and this run will not unmount it"
+    skip "chroot: ${rel} was already mounted, adopted, and this run will not unmount it"
     return 0
   fi
 
@@ -349,7 +349,7 @@ _chroot_whole_disk() {
 
 _chroot_esp_from_topology() {
   # Last resort: the EFI system partition of the disk the target root lives on.
-  # Derived, never guessed — "the first partition of the first disk" is how an
+  # Derived, never guessed, "the first partition of the first disk" is how an
   # installer writes a bootloader onto somebody else's operating system.
   local root_src disk
   have findmnt || return 1
@@ -386,7 +386,7 @@ chroot_mount_esp() {
   # bootloader there, and a chroot whose /boot/efi is an empty directory
   # accepts every one of those writes onto the root filesystem instead.
   #
-  # Not fatal when there is no ESP to find — a BIOS install has none — but
+  # Not fatal when there is no ESP to find, a BIOS install has none, but
   # loud, because on a UEFI machine this is the difference between a system
   # that boots and one that does not.
   _chroot_require_attached
@@ -396,7 +396,7 @@ chroot_mount_esp() {
 
   if _chroot_is_mounted "${CHROOT_ROOT}${mp}"; then
     _GI_CHROOT_ADOPTED+=("${CHROOT_ROOT}${mp}")
-    skip "chroot: ${mp} was already mounted — adopted, and this run will not unmount it"
+    skip "chroot: ${mp} was already mounted, adopted, and this run will not unmount it"
     return 0
   fi
 
@@ -479,7 +479,7 @@ chroot_prepare() {
 # --------------------------------------------------------------------------- #
 chroot_run() {
   # Run a command inside the chroot and report its exit code as our own.
-  # Args: $@ = argv, executed directly — no shell, no quoting to get wrong.
+  # Args: $@ = argv, executed directly, no shell, no quoting to get wrong.
   #   chroot_run emerge --info
   _chroot_require_attached
   (($# > 0)) || die "internal: chroot_run was given no command"
@@ -502,7 +502,7 @@ chroot_pseudo_ready() {
   # /bin/true needs none of them. It passed on a target with no /proc, no /sys
   # and no /dev, and the step then wrote make.conf, watched `emerge --info`
   # fail on "Failed to validate a sane '/dev'", and reported the file as
-  # rejected — "one unbalanced quote is enough" — about a file that was
+  # rejected, "one unbalanced quote is enough", about a file that was
   # perfectly good.
   #
   # So probe what the work needs and name what is missing. The last one is the
@@ -516,10 +516,10 @@ chroot_pseudo_ready() {
   chroot_run_quiet test -c /dev/null || missing+=("/dev")
   # /dev/fd, by the plainest test there is. The first version of this probe
   # ran `read -r _ < <(printf x)` and reported a broken chroot on a working
-  # one: printf left no trailing newline, so read returned 1 having assigned —
+  # one: printf left no trailing newline, so read returned 1 having assigned -
   # the same trap this repository has now been bitten by three times.
   chroot_run_quiet test -e /dev/fd/0 \
-    || missing+=("/dev/fd — bash process substitution does not work")
+    || missing+=("/dev/fd, bash process substitution does not work")
 
   ((${#missing[@]} > 0)) || return 0
 
@@ -534,7 +534,7 @@ chroot_pseudo_ready() {
 }
 
 chroot_capture() {
-  # Run a command inside the chroot and print its stdout — a returned value.
+  # Run a command inside the chroot and print its stdout, a returned value.
   # Deliberately not routed through run_cmd: a dry run has nothing mounted, so
   # there is nothing to read, and returning 1 lets the caller say "unknown"
   # rather than mistake an empty answer for a real one.

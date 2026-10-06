@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — TPM resealing: redo the clevis binding after a firmware change
+# gentoo-install, TPM resealing: redo the clevis binding after a firmware change
 # ----------------------------------------------------------------------------
 # Removes the clevis token from the keyslot clevis owns and seals a new one
 # against the firmware as it stands now. Keyslot 0, the one the GPG-wrapped key
@@ -42,8 +42,8 @@ init_err_log() {
   # replace with a symlink before this runs, and these tools are run as root:
   # the `: >"$ERR_LOG"` further down then truncates whatever it points at, and
   # the chmod beside it changes that file's mode. The installer learned this
-  # one the hard way — `--log-file /dev/null` under sudo reached
-  # `chmod 0600 /dev/null` and left the machine without a working shell — and
+  # one the hard way, `--log-file /dev/null` under sudo reached
+  # `chmod 0600 /dev/null` and left the machine without a working shell, and
   # the tools never did.
   #
   # rm unlinks the symlink itself and never follows it. The create that
@@ -568,8 +568,8 @@ clevis_slot_of() {
   local dev="$1" s
   command -v clevis >/dev/null 2>&1 || return 1
   # The tpm2 binding, named rather than taken first. clevis holds several pins
-  # at once by design — a tpm2 pin for the machine that unlocks itself and a
-  # tang pin for the one that asks the network — and `head -n 1` gave whichever
+  # at once by design, a tpm2 pin for the machine that unlocks itself and a
+  # tang pin for the one that asks the network, and `head -n 1` gave whichever
   # was created first. On a tang-first machine this script then resealed, or
   # reported on, a binding that has nothing to do with the TPM.
   s="$(clevis luks list -d "$dev" 2>/dev/null \
@@ -597,7 +597,7 @@ policy_of_binding() {
 
 adopt_real_policy() {
   # A reseal reproduces the policy in force. It used to impose this script's
-  # default — pcr_ids 0,2,3,6 — on whatever it found, so a machine installed
+  # default, pcr_ids 0,2,3,6, on whatever it found, so a machine installed
   # with another set of registers, or with an RSA key instead of ECC, came back
   # from a reseal bound to something its operator never chose. The listing was
   # even printed on screen, two lines under the policy about to replace it.

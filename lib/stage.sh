@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — stage: fetch, verify and unpack a stage3 tarball
+# gentoo-install, stage: fetch, verify and unpack a stage3 tarball
 # ----------------------------------------------------------------------------
 # The trust chain is the whole point of this file. A mirror is a stranger: the
 # file that names which tarball to download is signed, the tarball is signed,
 # and both signatures are checked against the Gentoo release keys in a
 # disposable keyring before a single byte is believed. The .sha256 is verified
-# as well — never instead, because the same mirror serves the tarball and its
+# as well, never instead, because the same mirror serves the tarball and its
 # checksum, so a checksum alone proves only that the mirror is self-consistent.
 #
 # Two rules a reader must know before touching anything here:
@@ -100,7 +100,7 @@ stage_verifies() {
 }
 
 # --------------------------------------------------------------------------- #
-#  Catalogue — which variant an (arch, init, flavour) triple names            #
+#  Catalogue, which variant an (arch, init, flavour) triple names            #
 # --------------------------------------------------------------------------- #
 _stage_catalogue() {
   # data/stages.tsv is the only place the published variants are named.
@@ -253,7 +253,7 @@ stage_explain_missing_keyring() {
 
 stage_warn_unverified() {
   # If verification is off it says so at every point where it would have
-  # verified something — in full the first time, in one line after that, so
+  # verified something, in full the first time, in one line after that, so
   # that the warning stays loud without turning into wallpaper.
   if [[ "$_STAGE_SHOUTED" == "yes" ]]; then
     warn "unverified: taking the mirror's word for it again"
@@ -292,7 +292,7 @@ _stage_gpg_prepare() {
   # The path lands in _STAGE_GNUPGHOME and is deliberately not printed. A
   # function whose result is read with $( ) runs in a subshell, so the global
   # it sets there dies with that subshell and the keyring would be rebuilt on
-  # every call — the same trap the file writers document in lib/core.sh.
+  # every call, the same trap the file writers document in lib/core.sh.
   # Returns 0 when _STAGE_GNUPGHOME is usable.
   if [[ -n "$_STAGE_GNUPGHOME" && -d "$_STAGE_GNUPGHOME" ]]; then
     return 0
@@ -396,7 +396,7 @@ _stage_gpg_verify() {
   fi
   if ! grep -q '^\[GNUPG:\] GOODSIG ' "$status_file" \
     || ! grep -q '^\[GNUPG:\] VALIDSIG ' "$status_file" || ((rc != 0)); then
-    err "${what}: BAD SIGNATURE — refusing to go on"
+    err "${what}: BAD SIGNATURE, refusing to go on"
     err "       the bytes do not match what the Gentoo release key signed"
     err "       a truncated download and a substituted file look identical here;"
     err "       both are reasons to stop, so this is not retried"
@@ -509,7 +509,7 @@ _stage_classify_http() {
     5 | 6 | 7 | 18 | 28 | 52 | 55 | 56 | 92) printf 'transient\n' ;;
     # the mirror refused a ranged request, or the local part is unusable
     33 | 36) printf 'range\n' ;;
-    # everything else — TLS failures above all — is not fixed by waiting
+    # everything else, TLS failures above all, is not fixed by waiting
     *) printf 'permanent\n' ;;
   esac
 }
@@ -537,7 +537,7 @@ _stage_http_get() {
     code="$("${cmd[@]}" 2>"$err_file")" || rc=$?
   elif have wget; then
     # --no-verbose and not --quiet: stderr goes to a file that is only shown
-    # when something failed, so the one line wget prints costs nothing — and
+    # when something failed, so the one line wget prints costs nothing, and
     # it is the line that carries the HTTP code.
     cmd=(wget --no-verbose --tries=1 --timeout="$_STAGE_CONNECT")
     if [[ "$resume" == "yes" ]]; then
@@ -548,7 +548,7 @@ _stage_http_get() {
     # wget's exit status does separate "gone" from "try again", contrary to
     # what this said: 8 is "the server answered with an error", 4 is a network
     # failure. Which error decides between the two, so the code is read as a
-    # number and never from wget's words — those are translated, and on a
+    # number and never from wget's words, those are translated, and on a
     # French locale a 404 arrives followed by a non-breaking space, which the
     # pattern that looked for "404 " could never have matched.
     #
@@ -587,7 +587,7 @@ _stage_http_get() {
       ;;
     *)
       err "cannot fetch ${url}"
-      err "       HTTP ${code}, curl exit ${rc} — this is not a transient error"
+      err "       HTTP ${code}, curl exit ${rc}, this is not a transient error"
       if [[ "$code" == "404" ]]; then
         err "       the mirror does not have this file; a retry would only be slower"
         err "       check --arch, --init and --flavour, or try another --config mirror"
@@ -670,7 +670,7 @@ _stage_fetch_now() {
 stage_resolve_latest() {
   # Step one and two of the chain: fetch latest-stage3-<arch>-<variant>.txt,
   # verify its clear signature, and read the path and byte count out of what
-  # gpg wrote — not out of the file, which also carries unsigned text.
+  # gpg wrote, not out of the file, which also carries unsigned text.
   #
   # The result is never cached: the freshest signed pointer is the whole point,
   # and a stale one on disk would be a stale one used.
@@ -802,7 +802,7 @@ stage_acquire() {
   fi
 
   # Already here? Say so rather than spending 300 MB of somebody's bandwidth
-  # proving it again — but prove it is the right file first (DESIGN.md §9).
+  # proving it again, but prove it is the right file first (DESIGN.md §9).
   if [[ -f "$tarball" ]]; then
     have_bytes="$(stat -c '%s' -- "$tarball" 2>/dev/null || printf '0')"
     if ((have_bytes == size)); then
@@ -1099,7 +1099,7 @@ stage_human_size() {
 }
 
 # --------------------------------------------------------------------------- #
-#  Rendering — prints, changes nothing                                        #
+#  Rendering, prints, changes nothing                                        #
 # --------------------------------------------------------------------------- #
 stage_show_selection() {
   # Args: $1 = variant, $2 = libc, $3 = comma-separated constraints.
@@ -1127,7 +1127,7 @@ stage_show_plan() {
   local arch="$1" variant="$2" relpath="$3" size="$4" pointer="$5"
   local keyring="${_STAGE_KEYRING_USED:-}"
   if [[ -z "$keyring" ]]; then
-    keyring="$(stage_keyring)" || keyring="none — verification would refuse"
+    keyring="$(stage_keyring)" || keyring="none, verification would refuse"
   fi
   log "stage3 plan"
   log "  mirror        $(stage_mirror)"

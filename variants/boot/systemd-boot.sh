@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — bootloader variant: systemd-boot
+# gentoo-install, bootloader variant: systemd-boot
 # ----------------------------------------------------------------------------
 # A small UEFI loader whose menu is a directory listing: one file per entry,
 # five readable lines each, no scripting language and nothing to generate. An
 # entry can be written or repaired from any machine that can mount a FAT
 # partition, which is the argument for it.
 #
-# It is UEFI only by construction — bootctl install writes an EFI application
-# into an EFI system partition, and a legacy BIOS machine has neither — so this
+# It is UEFI only by construction, bootctl install writes an EFI application
+# into an EFI system partition, and a legacy BIOS machine has neither, so this
 # file refuses a BIOS run before it touches anything, and names grub.
 #
 # It does not need systemd as init. bootctl and systemd-bootx64.efi come from
@@ -121,7 +121,7 @@ boot_systemd_boot_loader_body() {
   entry="$(boot_systemd_boot_entry_id)"
 
   cat <<EOF
-# gentoo-install — systemd-boot loader configuration
+# gentoo-install, systemd-boot loader configuration
 #
 # default names an entry file under loader/entries. A machine that dual-boots
 # keeps its other entries; only this one is preselected.
@@ -131,7 +131,7 @@ EOF
 
   cat <<'EOF'
 
-# Conservative by default — what each one costs is named next to it.
+# Conservative by default, what each one costs is named next to it.
 #
 # Refuse the on-screen editor. It closes the door where anyone holding the
 # keyboard appends init=/bin/sh, and it closes the only door left for fixing a
@@ -208,8 +208,8 @@ boot_systemd_boot_packages() {
     # own, and the boot flag is the one that builds bootctl and the loader.
     # Without it the merge succeeds and leaves nothing behind that can install
     # a bootloader, which is a failure with no symptom until step 80.
-    # kernel-install comes with boot because the ebuild demands it —
-    # REQUIRED_USE carries boot? ( kernel-install ) — and asking for boot alone
+    # kernel-install comes with boot because the ebuild demands it,
+    # REQUIRED_USE carries boot? ( kernel-install ), and asking for boot alone
     # does not merge the package, it refuses to resolve at all:
     #   The following REQUIRED_USE flag constraints are unsatisfied:
     #     boot? ( kernel-install )
@@ -229,7 +229,7 @@ boot_systemd_boot_packages() {
       # Installed, and no bootctl: the copy in the stage3 was merged before the
       # boot flag existed in this configuration, and --noreplace will not rebuild
       # it. Saying so and stopping was the old behaviour, and it left an operator
-      # who had asked for systemd-boot to emerge the bootloader by hand — which
+      # who had asked for systemd-boot to emerge the bootloader by hand, which
       # the grub variant never asks of anyone. --changed-use is exactly what the
       # flag written just above calls for.
       log "sys-apps/systemd-utils is installed without bootctl; rebuilding it for the boot flag"
@@ -256,8 +256,8 @@ boot_systemd_boot_write_loader() {
   local root="$1" esp body
   esp="$(boot_esp_dir "$root")"
   body="$(boot_systemd_boot_loader_body)" || return 1
-  # write_file, not write_block: loader.conf has no owner but this project —
-  # bootctl install does not create one — and --on-conflict backup is what
+  # write_file, not write_block: loader.conf has no owner but this project,
+  # bootctl install does not create one, and --on-conflict backup is what
   # protects a file another distribution left there. Here-string, never a pipe:
   # the writers record the backup they take, and a subshell would carry that
   # record away with it.
@@ -338,7 +338,7 @@ boot_systemd_boot_run_install() {
   #
   # The second is "bootctl must not", and it was missing. Step 50 binds this
   # machine's /sys into the target, so on a UEFI host the efivarfs bootctl
-  # finds in the chroot is *this machine's* — the check above passes and the
+  # finds in the chroot is *this machine's*, the check above passes and the
   # entry lands in the NVRAM of the machine running the installer. That is the
   # accident disk_may_write_firmware_state was written against, in its own
   # words: "An install to a loop image, run on a working machine, replaced that
@@ -349,7 +349,7 @@ boot_systemd_boot_run_install() {
   #
   # Nothing is lost by refusing: bootctl install writes \EFI\BOOT\BOOTX64.EFI
   # as well as its own directory, so the disk still boots on a firmware with no
-  # entry for it — which is the firmware it will meet.
+  # entry for it, which is the firmware it will meet.
   if [[ ! -d "${root%/}/sys/firmware/efi/efivars" && "$DRY_RUN" != "yes" ]]; then
     warn "no efivarfs at ${root%/}/sys/firmware/efi/efivars; installing with --no-variables"
     warn "       bootctl cannot write a boot entry from a chroot that does not carry it"
@@ -358,7 +358,7 @@ boot_systemd_boot_run_install() {
     argv+=(--no-variables)
   elif ! disk_may_write_firmware_state "$(boot_disk)"; then
     warn "installing with --no-variables: $(boot_disk) is not the disk this machine"
-    warn "       booted from, and this is not a live medium — the efivarfs in the"
+    warn "       booted from, and this is not a live medium, the efivarfs in the"
     warn "       chroot is this machine's own, and the entry would replace its"
     warn "       label with a pointer to a disk the firmware may not find"
     warn "       \\EFI\\BOOT\\BOOTX64.EFI is written either way, and needs no entry"
@@ -380,7 +380,7 @@ boot_systemd_boot_run_install() {
 boot_systemd_boot_sign_loader() {
   # The loader is the binary the firmware checks, and bootctl installs two
   # copies of it. Both are signed, or the removable one is refused on the day
-  # the NVRAM entry is lost — which is the day it is needed.
+  # the NVRAM entry is lost, which is the day it is needed.
   # Args: $1 = target root.
   local root="$1" esp file
   boot_secureboot_ready || return 0

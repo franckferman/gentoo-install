@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — step 80: make the kernel of step 70 reachable at power-on
+# gentoo-install, step 80: make the kernel of step 70 reachable at power-on
 # ----------------------------------------------------------------------------
 # Three answers, because there is no single right one: GRUB, which works
 # everywhere including legacy BIOS and is the default; the EFI stub, where the
 # firmware launches the kernel itself and there is no bootloader to go wrong;
 # and systemd-boot, for the systemd installs that want it.
 #
-# Every one of them checks its own work before returning — the EFI file exists,
+# Every one of them checks its own work before returning, the EFI file exists,
 # grub-script-check accepts the generated configuration, the boot entry is in
 # NVRAM, the loader entry points at files that are actually there. A bootloader
 # written and not verified is a problem discovered at the next power-on, in
@@ -131,7 +131,7 @@ boot_signature_state() {
   # signed | unsigned | missing | unknown, on stdout.
   #
   # The trap this exists for: `sbverify --list` exits 0 on a binary that has no
-  # signature at all — it prints "No signature table present" and returns
+  # signature at all, it prints "No signature table present" and returns
   # success, because listing nothing is not a failure to list. Code that tests
   # $? here concludes that an unsigned kernel is signed, copies it to the ESP,
   # and the machine refuses to boot with a firmware message that names nothing.
@@ -176,14 +176,14 @@ show_signature() {
 
 boot_verify_signature() {
   # The signature just written, checked against the certificate it was made
-  # for. Everywhere else in this project a write is read back — write_validated
-  # re-reads its file, the UKI fallback copy is compared rather than trusted —
+  # for. Everywhere else in this project a write is read back, write_validated
+  # re-reads its file, the UKI fallback copy is compared rather than trusted -
   # and the one write where being wrong costs a boot was the exception.
   #
   # `sbverify --list` is not this check: it says a signature table is present,
   # which is true of an image whose signature covers different bytes than the
   # ones on disk. An ESP that filled up mid-write, or a copy truncated by a
-  # power loss, gives exactly that — step 80 reports "signed", the firmware
+  # power loss, gives exactly that, step 80 reports "signed", the firmware
   # computes a different hash, and the machine stops at a screen that names
   # nothing. --cert verifies the signature against the certificate.
   # Args: $1 = the image, $2 = the certificate it was signed for.
@@ -236,14 +236,14 @@ boot_install_efi() {
     key="$(boot_secureboot_keyfile)"
     cert="$(boot_secureboot_cert)"
 
-    # sbsign appends; it does not replace. Signing an image in place — which is
+    # sbsign appends; it does not replace. Signing an image in place, which is
     # what happens when the ESP is mounted at /boot and the kernel is already
-    # where the loader reads it — leaves one more signature on the file every
+    # where the loader reads it, leaves one more signature on the file every
     # time step 80 runs. Measured on a real PE: four runs, four signatures.
     #
     # The size is the least of it. After rotating the key pair the image still
     # verifies against the retired certificate, so any firmware that still has
-    # it enrolled starts the image — which is the one thing rotating a key is
+    # it enrolled starts the image, which is the one thing rotating a key is
     # meant to end. Stripping first leaves exactly one signature, from the pair
     # in force. Where source and destination differ, sbsign writes a fresh file
     # from a pristine one and there is nothing to strip.
@@ -263,7 +263,7 @@ boot_install_efi() {
     key="$(boot_secureboot_keyfile)"
     cert="$(boot_secureboot_cert)"
     if [[ -n "$key" && -n "$cert" ]]; then
-      # Both halves were named and something else is wrong — the file is not
+      # Both halves were named and something else is wrong, the file is not
       # there, or sbsign is not installed. boot_secureboot_ready has just said
       # which, and telling the operator on top of that that "both are required"
       # sends them to check the two settings that are the one part already
@@ -301,7 +301,7 @@ boot_install_efi() {
 #  NVRAM boot entries                                                         #
 # --------------------------------------------------------------------------- #
 boot_install_removable_fallback() {
-  # \EFI\BOOT\BOOTX64.EFI — the one path a UEFI firmware tries with no NVRAM
+  # \EFI\BOOT\BOOTX64.EFI, the one path a UEFI firmware tries with no NVRAM
   # entry to guide it. Copying the loader there costs a megabyte and is the
   # difference between a disk that boots anywhere and a disk that boots only on
   # the machine whose firmware still remembers it.
@@ -324,7 +324,7 @@ boot_install_removable_fallback() {
     err "could not copy ${src} to ${dst}"
     return 1
   }
-  ok "removable path: ${dst} — the firmware finds this one with no entry"
+  ok "removable path: ${dst}, the firmware finds this one with no entry"
 }
 
 boot_esp_disk_and_part() {
@@ -390,8 +390,8 @@ boot_create_entry() {
   # tree: it outlives this run and it is global to the machine. Writing one for
   # a disk this machine did not boot from, while running on an installed system,
   # replaces that machine's own entry of the same label with a pointer to a disk
-  # that may not exist at the next power-on. That happened here — an install to
-  # a loop image took the host's 'gentoo' entry with it — and the machine had to
+  # that may not exist at the next power-on. That happened here, an install to
+  # a loop image took the host's 'gentoo' entry with it, and the machine had to
   # be recovered from a live USB.
   if ! disk_may_write_firmware_state "$disk"; then
     warn "not writing an NVRAM entry: ${disk} is not the disk this machine booted from"
@@ -401,7 +401,7 @@ boot_create_entry() {
     log "         efibootmgr --create --disk ${disk} --part ${part} --label ${label} --loader ${efi_loader}"
     # Without an entry the firmware has only one way left to find a loader: the
     # removable-media path. Leaving the target with neither is how an install
-    # that reported success produced a disk that drops straight to PXE — which
+    # that reported success produced a disk that drops straight to PXE, which
     # is what a fresh OVMF did with the first image this project ever built.
     boot_install_removable_fallback "$esp" "$efi_loader" || return 1
     return 0
@@ -469,8 +469,8 @@ boot_copy_to_esp() {
   fi
   run_cmd mkdir -p -- "${dest%/*}" || return 1
   # files_identical rather than `cmp -s`, for the reason written where it is
-  # defined: no cmp on the minimal ISO. Here the polarity made it harmless —
-  # a failed comparison only meant copying a file that was already right — but
+  # defined: no cmp on the minimal ISO. Here the polarity made it harmless -
+  # a failed comparison only meant copying a file that was already right, but
   # the same call one file away was refusing to install a key.
   if [[ -f "$dest" && "$DRY_RUN" != "yes" ]] && files_identical "$src" "$dest"; then
     skip "${dest}: already identical"
@@ -589,11 +589,11 @@ step_80_boot() {
   # same pair the kernel was signed with, or the machine boots and will not
   # flash. It had two sources for that pair and neither was this installer, so a
   # machine signed here recorded which certificate it used and nothing about
-  # which key — half a pair, which is exactly what boot_secureboot_ready()
+  # which key, half a pair, which is exactly what boot_secureboot_ready()
   # refuses to work with.
   #
   # The path, never the key: the same rule crypt.keyfile follows. The journal
-  # refuses a name ending in _key outright, which is how this went unnoticed —
+  # refuses a name ending in _key outright, which is how this went unnoticed -
   # boot.secureboot_key would have died on the spot, and boot.secureboot_cert
   # alone looked complete.
   state_set boot.secureboot_keyfile "$(boot_secureboot_keyfile)"

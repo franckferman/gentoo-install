@@ -4,7 +4,7 @@
 # This suite exists because the installer asked that question with
 # `[[ -r /dev/tty ]]`, which answers a different one. /dev/tty is mode 0666 on
 # every Linux system, so the test says yes to a process that has no controlling
-# terminal at all — a run under `sudo` from a pipe, a cron job, a container, a
+# terminal at all, a run under `sudo` from a pipe, a cron job, a container, a
 # CI job. The read that followed then failed on the redirect, and every guard
 # built on it reported the wrong thing: the typed disk confirmation said
 # "Nothing typed; nothing done", and the passphrase prompt returned in silence

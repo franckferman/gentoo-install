@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — bootloader variant: the EFI stub
+# gentoo-install, bootloader variant: the EFI stub
 # ----------------------------------------------------------------------------
 # No loader at all. The kernel is itself a PE executable, the firmware launches
 # it, and nothing sits between the two that can be misconfigured. What is
@@ -13,8 +13,8 @@
 # and this file implements both:
 #
 #   efibootmgr  the load options of the NVRAM entry carry it. This is the
-#               default here, because the line is then visible — efibootmgr -v
-#               prints it — and modifiable from the firmware's boot menu or
+#               default here, because the line is then visible, efibootmgr -v
+#               prints it, and modifiable from the firmware's boot menu or
 #               with one command, instead of a kernel rebuild.
 #   builtin     CONFIG_CMDLINE, compiled into the image. This is what the
 #               internal installer this module is drawn from does, and what
@@ -160,7 +160,7 @@ boot_efistub_check_kernel_config() {
   elif grep -q '^CONFIG_CMDLINE_OVERRIDE=y' "$conf"; then
     # CONFIG_CMDLINE_OVERRIDE replaces whatever the firmware passed instead of
     # being appended to it, so every load option this variant just wrote is
-    # discarded at boot — including root=.
+    # discarded at boot, including root=.
     err "${conf} sets CONFIG_CMDLINE_OVERRIDE=y, which throws away the load options"
     err "       efistub_cmdline = efibootmgr puts the command line in the NVRAM entry, and this ignores it"
     err "       efistub_cmdline = builtin    accepts that the image owns the line"
@@ -220,8 +220,8 @@ boot_efistub_check_plan() {
 boot_efistub_packages() {
   # There is no bootloader to install, so there is no bootloader package. What
   # is needed is efibootmgr, and it is needed twice: here, on the host, to
-  # write the NVRAM entry — the firmware whose NVRAM this is, is this machine's
-  # — and later in the target, to read and repair that entry after the reboot.
+  # write the NVRAM entry, the firmware whose NVRAM this is, is this machine's
+  #, and later in the target, to read and repair that entry after the reboot.
   # Args: $1 = target root, $2 = firmware.
   local root="$1" firmware="$2"
   [[ "$firmware" == "uefi" ]] || return 0
@@ -245,7 +245,7 @@ boot_efistub_packages() {
 }
 
 boot_efistub_write_images() {
-  # Copy — and sign, when a key pair was given — what the firmware will launch.
+  # Copy, and sign, when a key pair was given, what the firmware will launch.
   # Args: $1 = target root.
   local root="$1" esp record version image initrd dest_efi dest_initrd
   esp="$(boot_esp_dir "$root")"
@@ -370,7 +370,7 @@ boot_efistub_verify() {
   # Same question as boot_create_entry asked before writing: an entry may only
   # be read back as this install's when this install was allowed to write one.
   # Without this the check demanded an entry that step 80 had deliberately not
-  # written, and failed a correct install — the mirror image of the false pass
+  # written, and failed a correct install, the mirror image of the false pass
   # the other two variants gave, and the same cause.
   if ! disk_may_write_firmware_state "$(boot_disk)"; then
     skip "no NVRAM entry was written: ${label} would have named this machine's own"

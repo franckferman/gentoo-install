@@ -1,11 +1,11 @@
 #!/usr/bin/env bats
-# Secure Boot signing — the path nothing had ever run.
+# Secure Boot signing, the path nothing had ever run.
 #
 # It was reasoned about carefully: sbsign appends rather than replaces, so the
 # image is stripped before an in-place signature; `sbverify --list` exits 0 on
 # an unsigned binary, so the verdict is read from its text and not its status.
 # Both of those were right. Running it against the real tools on a real PE
-# binary — a grubx64.efi step 80 had installed in a previous run — found two
+# binary, a grubx64.efi step 80 had installed in a previous run, found two
 # things reading could not: a refusal that contradicted itself, and the one
 # write in this project that was never read back.
 #
@@ -28,7 +28,7 @@ _sb() {
 
 @test "a signature that does not verify against its certificate is refused" {
   # sbverify --list only says a signature table is present, which is also true
-  # of an image whose signature covers different bytes than the ones on disk —
+  # of an image whose signature covers different bytes than the ones on disk -
   # an ESP that filled up mid-write gives exactly that. Measured: truncating a
   # signed grubx64.efi by 2000 bytes left --list saying nothing was wrong and
   # --cert saying "Signature verification failed".
@@ -72,7 +72,7 @@ _sb() {
 }
 
 @test "no sbverify is a warning, not a refusal" {
-  # A live medium without app-crypt/sbsigntools can still sign — sbsign is what
+  # A live medium without app-crypt/sbsigntools can still sign, sbsign is what
   # signing needs. Refusing the install because the check cannot be made would
   # trade a machine that boots for a check.
   local dir

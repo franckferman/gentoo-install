@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — BIOS maintenance: a firmware update without a rescue medium
+# gentoo-install, BIOS maintenance: a firmware update without a rescue medium
 # ----------------------------------------------------------------------------
 # Calls the other tools of the box in the one order that works, remembers where
 # it got to across the reboots, and refuses to go on when the step before was
@@ -451,9 +451,9 @@ init_err_log() {
   # A fixed name in a world-writable directory is a file any local user can
   # replace with a symlink before this runs, and these tools are run as root:
   # `: >"$ERR_LOG"` then truncates whatever it points at, and the chmod beside
-  # it changes that file's mode. The installer learned this one the hard way —
+  # it changes that file's mode. The installer learned this one the hard way -
   # `--log-file /dev/null` under sudo reached `chmod 0600 /dev/null` and left
-  # the machine without a working shell — and the tools never did.
+  # the machine without a working shell, and the tools never did.
   #
   # rm unlinks the symlink itself and never follows it. The create that
   # follows is O_EXCL, so if the name is taken again in between it fails
@@ -538,7 +538,7 @@ resolve_device() {
   # This asked vgs about "vg1", which is the group the machine this tooling
   # grew up on happened to have. gentoo-install creates vg0, and a layout
   # without LVM has no group at all, so on the machines this project installs
-  # the answer was always "Cannot tell which container to check" — which is
+  # the answer was always "Cannot tell which container to check", which is
   # exactly the moment an operator does not want to be told to work it out.
   #
   # A group whose physical volume is an open LUKS mapper is a group inside a
@@ -893,9 +893,9 @@ added_slot() {
 clevis_slot_of() {
   # The tpm2 binding: the one a firmware flash breaks, the one this sequence
   # takes away before the flash and puts back after it. Named rather than
-  # taken first, because clevis holds several pins at once by design — a tpm2
+  # taken first, because clevis holds several pins at once by design, a tpm2
   # pin for the machine that unlocks itself, a tang pin for the one that asks
-  # the network — and `head -n 1` gave whichever was created first.
+  # the network, and `head -n 1` gave whichever was created first.
   #
   # Not the same question as clevis_any_binding() below, and the two were one
   # function until this file was read line by line. A tang binding is not what
@@ -1040,7 +1040,7 @@ do_status() {
   echo ""
 
   # Every command that acts refuses on a state file belonging to another
-  # container. status is the one that does not act — and it was also the one
+  # container. status is the one that does not act, and it was also the one
   # that printed the two UUIDs on adjacent lines, said nothing, and then gave
   # the next step of a sequence started somewhere else. It is the command an
   # operator runs to find out where they are, so it is the worst place to

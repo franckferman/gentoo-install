@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — core: output, exit codes, execution, lifecycle, file writes
+# gentoo-install, core: output, exit codes, execution, lifecycle, file writes
 # ----------------------------------------------------------------------------
 # Sourced first by every other file. It owns the six output helpers (all on
 # stderr), the four exit codes, the dry-run-aware command runner, the run
@@ -36,14 +36,14 @@ readonly EXIT_INTERRUPTED=130
 # CFG (lib/config.sh) is the parsed truth. These five are the hot-path mirrors
 # read by run_cmd(), the file writers and lib/ui.sh; they are filled exactly
 # once, by config_export_runtime(). Nothing else assigns them.
-DRY_RUN="no" # yes|no                            — --dry-run
+DRY_RUN="no" # yes|no                           , --dry-run
 # shellcheck disable=SC2034  # read by lib/ui.sh
-ASSUME_YES="no" # yes|no                            — --yes
+ASSUME_YES="no" # yes|no                           , --yes
 # shellcheck disable=SC2034  # reserved for the steps; --force lifts confirmations
-FORCE="no"           # yes|no                            — --force
-NON_INTERACTIVE="no" # yes|no                            — --non-interactive
-ON_CONFLICT="backup" # overwrite|skip|prompt|backup      — --on-conflict
-COLOUR_MODE="auto"   # auto|never                        — --no-color
+FORCE="no"           # yes|no                           , --force
+NON_INTERACTIVE="no" # yes|no                           , --non-interactive
+ON_CONFLICT="backup" # overwrite|skip|prompt|backup     , --on-conflict
+COLOUR_MODE="auto"   # auto|never                       , --no-color
 
 # Set by the last successful call to a file writer, so a caller can tell the
 # three outcomes apart without parsing output (DESIGN.md §7, §9).
@@ -66,7 +66,7 @@ core_init_colours() {
   #
   # The test is on fd 2, not fd 1, and that is a deliberate departure from the
   # snippet in docs/DESIGN.md §3. Every coloured byte this project writes goes
-  # to stderr — the same section says so two paragraphs later — so `-t 1` asks
+  # to stderr, the same section says so two paragraphs later, so `-t 1` asks
   # about a stream that never carries an escape sequence. It answers "no" for
   # `./gentoo-install.sh --dry-run | tee install.log` and for
   # `./gentoo-install.sh --json > plan.json`, both of which still have a real
@@ -102,7 +102,7 @@ _core_plain_file() {
   # The installer runs as root, and `chmod 0600 /dev/null` succeeds when it
   # does: the node then refuses writes from every unprivileged process, and
   # each shell that redirects to it dies before running its command. That is
-  # not hypothetical — it happened, from `--log-file /dev/null`, and it took
+  # not hypothetical, it happened, from `--log-file /dev/null`, and it took
   # the machine's shells down with it. A device node or a tty carries nothing
   # of ours to protect, so there is never a reason to touch its mode.
   # Args: $1 = path. Returns 0 when the path is a plain file.
@@ -127,7 +127,7 @@ core_open_log() {
   # Only tighten a regular file. A caller is entitled to silence the log with
   # --log-file /dev/null, or point it at a tty; those are nodes the whole
   # system shares. Running as root, `chmod 0600 /dev/null` succeeds and leaves
-  # the machine with a /dev/null no unprivileged process can write — every
+  # the machine with a /dev/null no unprivileged process can write, every
   # shell that redirects to it then dies before running its command. Losing
   # 0600 on a device node costs nothing: there is no log content in it to
   # protect.
@@ -145,7 +145,7 @@ _journal() {
 }
 
 # --------------------------------------------------------------------------- #
-#  The six helpers — all on stderr                                            #
+#  The six helpers, all on stderr                                            #
 # --------------------------------------------------------------------------- #
 # stdout belongs to values a function returns to its caller, and to --json.
 # A helper that printed on stdout would poison every $( ) that wraps a callee.
@@ -258,7 +258,7 @@ core_have_tty() {
   # `[[ -r /dev/tty ]]` answers a different question: it reads the permissions
   # on the device node, which are 0666 on every Linux system, so it says yes
   # to a process that has no controlling terminal at all. Opening it is the
-  # only test that answers this one — without a controlling terminal the open
+  # only test that answers this one, without a controlling terminal the open
   # fails with ENXIO, and the caller that trusted -r then reports "nothing
   # typed" instead of "there is no terminal here", which is the difference
   # between a message the operator can act on and one that looks like a crash.
@@ -385,7 +385,7 @@ files_identical() {
   # Same bytes? Asked of whatever this medium happens to carry.
   #
   # This was `cmp -s`, and cmp comes from diffutils, which the Gentoo minimal
-  # ISO — the medium this installer is written for — does not have. So every
+  # ISO, the medium this installer is written for, does not have. So every
   # file written during an install on that ISO printed
   #
   #   lib/core.sh: line 373: cmp: command not found
@@ -530,8 +530,8 @@ resolve_conflict() {
 #     printf '...' | write_file /etc/fstab   # wrong
 #
 # The right-hand side of a pipe runs in a subshell, and everything the writer
-# records there — WRITE_RESULT, the backup it took, so the rollback path and
-# cleanup() both lose track of it — dies with that subshell.
+# records there, WRITE_RESULT, the backup it took, so the rollback path and
+# cleanup() both lose track of it, dies with that subshell.
 block_open_marker() { printf '# >>> gentoo-install: %s >>>' "$1"; }
 block_close_marker() { printf '# <<< gentoo-install: %s <<<' "$1"; }
 
@@ -749,7 +749,7 @@ write_validated() {
   # the file. Leaving it used to be the behaviour, and for the files this
   # function guards it is the worst of the three outcomes: a new
   # /etc/sudoers.d drop-in that visudo refuses makes sudo refuse to run at
-  # all — "no valid sudoers sources found, quitting" — which is a machine
+  # all, "no valid sudoers sources found, quitting", which is a machine
   # nobody can administer, the accident this whole project is written
   # against. A dracut.conf.d snippet that does not source breaks every
   # initramfs build after it, and a loader entry the firmware cannot read is

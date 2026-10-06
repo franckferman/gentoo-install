@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — state: the resume journal
+# gentoo-install, state: the resume journal
 # ----------------------------------------------------------------------------
 # A Gentoo install compiles a kernel. An interruption three hours in must not
 # start over, so every step that completes is recorded in a key=value journal
@@ -28,7 +28,7 @@ STATE_FILE=""
 #
 # The journal is how one step tells the next what it did: step 20 records
 # disk.crypt_device, step 30 reads it. A dry run writes nothing to disk, which
-# is the point — but with nothing to read either, step 30 stopped with "No
+# is the point, but with nothing to read either, step 30 stopped with "No
 # device to encrypt" and every step after it fell over the same way. The plan
 # an operator asked to see ended in five failures that were artefacts of asking.
 #
@@ -54,7 +54,7 @@ _state_check_key() {
   fi
   case "$key" in
     *password* | *passphrase* | *secret* | *_key | *_token)
-      die "internal: refusing to journal '${key}' — the state journal records what was done, never with what"
+      die "internal: refusing to journal '${key}', the state journal records what was done, never with what"
       ;;
   esac
 }
@@ -92,12 +92,12 @@ state_init() {
   fi
   # The journal is created as root at a path --state-dir chose, and `: >` on a
   # symlink follows it: a link left at this name aimed the creation at whatever
-  # it names. Proved on a dangling one — the file appeared at the other end.
+  # it names. Proved on a dangling one, the file appeared at the other end.
   #
   # Only a regular file is used. Anything else stops the run rather than being
   # guessed at or quietly removed: a symlink where the journal belongs is a
   # sign, not an accident, and _core_plain_file two lines down already refuses
-  # to chmod one — it just did not refuse to create through it.
+  # to chmod one, it just did not refuse to create through it.
   if [[ -L "$STATE_FILE" || (-e "$STATE_FILE" && ! -f "$STATE_FILE") ]]; then
     err "the state journal is not a regular file: ${STATE_FILE}"
     err "       it records what this run decided, and it is written as root"
@@ -158,7 +158,7 @@ state_warn_if_volatile() {
   # A journal on a tmpfs is a journal that a reboot forgets.
   #
   # The default is /var/lib/gentoo-install, and on the medium this installer is
-  # designed to be run from — a live ISO — that is a tmpfs. So the record of
+  # designed to be run from, a live ISO, that is a tmpfs. So the record of
   # which steps completed, and the disk plan step 20 writes beside it, live in
   # RAM: interrupt the install, reboot the live medium, and --resume has
   # nothing to resume from. It is not a bug in the journal, it is a property of
@@ -172,7 +172,7 @@ state_warn_if_volatile() {
   esac
   warn "the state journal is on a ${fstype}: ${STATE_DIR}"
   warn "       which steps completed, and the disk plan step 20 records, are"
-  warn "       in RAM — rebooting this medium loses both, and --resume with"
+  warn "       in RAM, rebooting this medium loses both, and --resume with"
   warn "       them gone starts from the beginning"
   warn "       --state-dir on something that survives keeps them:"
   warn "       example:  --state-dir /run/media/usb/gi-state"

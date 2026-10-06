@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — config: the settings table and its precedence rules
+# gentoo-install, config: the settings table and its precedence rules
 # ----------------------------------------------------------------------------
 # One associative array holds every setting, one holds the sentinel that says
 # "the operator asked for this". set_default() and set_explicit() are written
@@ -122,7 +122,7 @@ cfg_display() {
 }
 
 # --------------------------------------------------------------------------- #
-#  Validation — stage 1 of 3 (DESIGN.md §5): the value must be spellable       #
+#  Validation, stage 1 of 3 (DESIGN.md §5): the value must be spellable       #
 # --------------------------------------------------------------------------- #
 validate_enum() {
   # Die in the project's error voice unless <value> is one of the listed ones.
@@ -210,7 +210,7 @@ declare -A CFG_ENUM=(
   [on_conflict]="overwrite|skip|prompt|backup"
   [portage_sync]="webrsync|rsync|none"
   # Added after a pass over every setting compared against a closed set. Two
-  # were refused two hours later, inside step 80 — the very failure the note
+  # were refused two hours later, inside step 80, the very failure the note
   # above this table records for bootloader. The yes/no ones were worse: they
   # are read as `== "yes"`, so a typo silently meant no. boot_removable is read
   # as `== "yes"` by grub and as `== "no"` by uki, so `boot_removable = ture`
@@ -267,7 +267,7 @@ config_init_defaults() {
   # Behaviour
   set_default dry_run "no"         # yes|no
   set_default assume_yes "no"      # yes|no
-  set_default force "no"           # yes|no — lifts confirmations, never proofs
+  set_default force "no"           # yes|no, lifts confirmations, never proofs
   set_default non_interactive "no" # yes|no
   set_default resume "no"          # yes|no
   set_default restart "no"         # yes|no
@@ -363,7 +363,7 @@ config_init_defaults() {
   #   accounts = "alice:wheel,audio:/bin/bash:sudo;svc:docker:/bin/sh:none"
   set_default accounts ""      # "name:groups:shell:privilege;..."
   set_default accounts_file "" # a file of the same records, one per line
-  set_default groups ""        # "name;name:gid;..." — created before the accounts
+  set_default groups ""        # "name;name:gid;...", created before the accounts
   set_default user ""
   set_default user_shell ""  # empty: /bin/bash
   set_default user_groups "" # empty: wheel,audio,video,usb,portage
@@ -380,7 +380,7 @@ config_init_defaults() {
   set_default jobs ""
   # Each module owns its own settings and declares them itself, so that a module
   # stays one file. They are called from here, once, because cfg_known() must
-  # know every name before config_load_file() reads a .conf — otherwise a file
+  # know every name before config_load_file() reads a .conf, otherwise a file
   # naming disk_layout is refused for a key the project does in fact have.
   #
   # set_default never overwrites, so calling these again from their own step

@@ -41,7 +41,7 @@ load helper
   # package list say passphrase. Step 70 compared the long one against the short
   # one and fell to its default arm, so "Unknown crypt variant: luks-passphrase"
   # stopped every encrypted install before an initramfs could exist. Step 95 had
-  # been normalising all along, in a copy of its own — which is why nothing
+  # been normalising all along, in a copy of its own, which is why nothing
   # noticed.
   local pair
   for pair in "luks-passphrase:passphrase" "luks-tpm:tpm" \
@@ -66,7 +66,7 @@ load helper
 
 @test "dracut is not asked for the lvm module when there is no LVM" {
   # This one stopped run 2 dead. The list was "crypt dm lvm" for any encrypted
-  # install, on the reasoning that lvm "costs a few kilobytes" — but on a plain
+  # install, on the reasoning that lvm "costs a few kilobytes", but on a plain
   # LUKS root sys-fs/lvm2 is not installed, so dracut answered "Module 'lvm'
   # cannot be installed", failed to generate the initramfs, and took
   # sys-kernel/gentoo-kernel-bin down with it. The default layout with the
@@ -97,7 +97,7 @@ load helper
 
 @test "a package is not installed just because a sibling shares its name prefix" {
   # sys-boot/grub-themes-gentoo made sys-boot/grub look installed, so the emerge
-  # was skipped and step 80 died on "chroot: cannot execute grub-install" — with
+  # was skipped and step 80 died on "chroot: cannot execute grub-install", with
   # the line above it saying grub was already there. A Gentoo package directory
   # is name-version and a version starts with a digit; that is the whole test.
   local root
@@ -124,9 +124,9 @@ load helper
   # _kg_key_path returned /boot/efi/luks-key.gpg with no prefix, and install(1)
   # was handed that. An install run from a live medium therefore wrote the
   # target's key file onto the live medium's own EFI partition; run on a working
-  # machine, onto that machine's. It happened here — a wrapped key for a
+  # machine, onto that machine's. It happened here, a wrapped key for a
   # throwaway loop image landed in this laptop's /boot/efi, beside its
-  # bootloader — and the file had to be taken back off by hand.
+  # bootloader, and the file had to be taken back off by hand.
   gi_bash 'config_init_defaults
            source "${GI_ROOT}/variants/crypt/luks-keyfile-gpg.sh"
            CFG[root]=/mnt/gentoo
@@ -138,7 +138,7 @@ load helper
 }
 
 @test "installing the key file refuses a destination outside the target" {
-  # The same mistake by another route — a crypt_key_dir that escapes — is
+  # The same mistake by another route, a crypt_key_dir that escapes, is
   # refused rather than written.
   local dir
   dir="$(gi_tmp)"
@@ -155,7 +155,7 @@ load helper
   # This one cost a night, and it is a class rather than a case.
   #
   # crypt_secret_file() used to print a path, so every caller ran it as
-  # "$(crypt_secret_file ...)" — a subshell. It called crypt_arm_secret_trap(),
+  # "$(crypt_secret_file ...)", a subshell. It called crypt_arm_secret_trap(),
   # which holds `trap ... EXIT`. A trap installed inside a subshell fires when
   # that subshell ends, and this one calls cleanup(), which unmounts every
   # tracked mount. Creating a secret file therefore unmounted the machine being
@@ -164,7 +164,7 @@ load helper
   # worked.
   #
   # The first version of this test looked for a literal `trap` inside the
-  # substituted function and passed with the defect deliberately put back — the
+  # substituted function and passed with the defect deliberately put back, the
   # armer was one call away. The check is transitive now, and it was watched
   # failing before it was kept.
   local offenders
@@ -182,7 +182,7 @@ load helper
   # The same subshell, one consequence further on, and this one was live.
   #
   # crypt_secret_file() registered every file it made in _GI_CRYPT_SECRETS and
-  # handed it to track_temp — but it printed the path, so every call site was
+  # handed it to track_temp, but it printed the path, so every call site was
   # a command substitution and both registrations died with that subshell. The
   # array crypt_wipe_secrets() read was empty at every exit: nothing was ever
   # wiped, and a file holding the LUKS passphrase in clear stayed on the tmpfs
@@ -203,7 +203,7 @@ load helper
 }
 
 @test "a slot proved twice is still one way in" {
-  # The count is a safety gate — luks-tpm refuses to finish under two — so it
+  # The count is a safety gate, luks-tpm refuses to finish under two, so it
   # has to count credentials and not proofs. Step 75 proves the recovery slot
   # again before it may write the TPM one, and that must not be enough on its
   # own to satisfy the rule.
@@ -222,7 +222,7 @@ load helper
 # --------------------------------------------------------------------------- #
 @test "luks-tpm asks the live medium for the chip and for nothing else" {
   # It used to refuse without clevis, jose and tpm2-tools on the medium that is
-  # running — and install-amd64-minimal.iso, the one the Gentoo handbook tells
+  # running, and install-amd64-minimal.iso, the one the Gentoo handbook tells
   # everyone to boot, has none of them and cannot install them. A run on that
   # ISO stopped at step 30 with a message that said the target needed them.
   # The sealing moved into the target, where step 70 installs clevis anyway;
@@ -259,7 +259,7 @@ load helper
 @test "the binding is in the seal hook and nowhere near apply()" {
   # Order matters more than presence here: apply() runs in step 30, on the live
   # medium, where clevis does not exist. A binding that crept back into it
-  # would fail on the standard install medium and nowhere else — the worst
+  # would fail on the standard install medium and nowhere else, the worst
   # kind of regression, because every developer machine has clevis.
   gi_bash '
     source "${GI_ROOT}/variants/crypt/luks-tpm.sh"
@@ -290,7 +290,7 @@ load helper
   # app-crypt/clevis is not in the official Gentoo repository. emerge answered
   # "there are no ebuilds to satisfy app-crypt/clevis", step 70 returned
   # non-zero, and the run lost the kernel, the bootloader and the final
-  # verification with it — leaving a machine that could not boot because an
+  # verification with it, leaving a machine that could not boot because an
   # optional helper was unavailable, for a container that opened perfectly well
   # with its recovery passphrase.
   gi_bash '
@@ -308,7 +308,7 @@ load helper
   # first one was written before anything was installed and still names the
   # modules clevis would have provided. dracut fails the whole initramfs over a
   # module it cannot find, and that initramfs is built inside the emerge of the
-  # kernel — so the list has to stop asking.
+  # kernel, so the list has to stop asking.
   [[ "$output" == *"REWROTE /mnt/gentoo"* ]]
 }
 
@@ -344,8 +344,8 @@ load helper
 
 @test "the dracut module list stops asking for what is not in the target" {
   # The list is written before the packages exist, so it names what the
-  # configuration wants. If it still names them when dracut looks — and dracut
-  # looks from inside the emerge of the kernel — the kernel does not install:
+  # configuration wants. If it still names them when dracut looks, and dracut
+  # looks from inside the emerge of the kernel, the kernel does not install:
   #
   #   dist-kernel_install_kernel: die "Kernel install failed"
   #
@@ -382,7 +382,7 @@ load helper
 
 @test "an LVM root gets the lvm binary, not just device-mapper" {
   # sys-fs/lvm2 without USE=lvm installs device-mapper and no lvm binary, and
-  # cryptsetup pulls it in exactly that way — so the package is present, looks
+  # cryptsetup pulls it in exactly that way, so the package is present, looks
   # right, and dracut says:
   #
   #   dracut[E]: Module 'lvm' cannot be installed.
@@ -453,8 +453,8 @@ load helper
 
 @test "clevis is asked for the flag that exists, and rebuilt when it changes" {
   # The only clevis ebuild Gentoo has is app-crypt/clevis in GURU, and its
-  # flags are: dracut pkcs11 test tpm1 udisks. The installer asked for tpm2 —
-  # a flag nobody has, ignored in silence — while dracut, the one that installs
+  # flags are: dracut pkcs11 test tpm1 udisks. The installer asked for tpm2 -
+  # a flag nobody has, ignored in silence, while dracut, the one that installs
   # the initramfs modules, was never requested. The sealing then succeeds and
   # is proved, and the machine still asks for its passphrase at every boot.
   #
@@ -479,7 +479,7 @@ load helper
 
 @test "an initramfs that predates its modules is named as such" {
   # The image on disk can be older than the packages the configuration asks
-  # for, and nothing in the configuration says so — only the image can. It
+  # for, and nothing in the configuration says so, only the image can. It
   # happened here: clevis arrived on a later run, the module list was right,
   # and the initramfs was the one built before it existed. The machine had a
   # sealed TPM keyslot it could not use.
@@ -510,7 +510,7 @@ load helper
 # --------------------------------------------------------------------------- #
 @test "a command line naming only a serial console is called out" {
   # The kernel prints to every console= it is given and makes the last one
-  # /dev/console. Name ttyS0 and nothing else and the framebuffer goes quiet —
+  # /dev/console. Name ttyS0 and nothing else and the framebuffer goes quiet -
   # including the initramfs asking for the LUKS passphrase, which is the one
   # message a person has to see.
   #
@@ -559,8 +559,8 @@ load helper
 
 @test "a resume claims no TPM slot the journal does not know about" {
   # apply() asserted crypt_tpm_slot on the already-provisioned path. On a
-  # machine where step 75 never succeeded — no TPM in the target, clevis
-  # absent, a sealing the chip refused — a --resume then wrote into the
+  # machine where step 75 never succeeded, no TPM in the target, clevis
+  # absent, a sealing the chip refused, a --resume then wrote into the
   # journal that the TPM opens this container.
   gi_bash 'source "${GI_ROOT}/variants/crypt/luks-tpm.sh"
     config_init_defaults >/dev/null 2>&1
@@ -599,7 +599,7 @@ load helper
   # crypt_secure_tmpdir asks which of /run, /dev/shm and /tmp is in RAM and
   # says out loud when none is. The one directory it never sees is the copy
   # the sealing side reads: that has to sit at a path both sides agree on, so
-  # it is placed by name rather than chosen — and never asked about. Measured
+  # it is placed by name rather than chosen, and never asked about. Measured
   # with /run unbound: the key landed on ext4 in the clear and nothing was said.
   local dir
   dir="$(gi_tmp)/persistent"
@@ -645,7 +645,7 @@ load helper
 }
 
 @test "a description holding a number does not pass for a slot" {
-  # ${a[@]+"${a[@]}"} is the set -u guard and does not word-split — the quotes
+  # ${a[@]+"${a[@]}"} is the set -u guard and does not word-split, the quotes
   # inside the alternative are honoured. Pinned because an earlier pass over
   # this file recorded the opposite.
   gi_bash 'crypt_forget_ways_in
@@ -676,7 +676,7 @@ load helper
 # --------------------------------------------------------------------------- #
 # crypt = luks-keyfile-gpg could not complete a plain full run with the
 # defaults. Step 20 partitions and hands over to step 30 *before* it formats
-# anything, because the LUKS header has to exist before a filesystem does — so
+# anything, because the LUKS header has to exist before a filesystem does, so
 # when step 30 checked that crypt_key_dir (/boot/efi) existed, the ESP was
 # unformatted, the target root unmounted, and the answer could only be no:
 #
@@ -723,7 +723,7 @@ EOF
 }
 
 @test "and is demanded once the tree is standing" {
-  # A second invocation — --steps 30 against a target step 50 has reattached —
+  # A second invocation, --steps 30 against a target step 50 has reattached -
   # is the case where the question means something.
   local dir
   dir="$(gi_tmp)/kg2"

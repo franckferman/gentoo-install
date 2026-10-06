@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — kernel variant: your own sources, your own .config
+# gentoo-install, kernel variant: your own sources, your own .config
 # ----------------------------------------------------------------------------
 # For the operator who knows what they want in the kernel. This variant fetches
-# the sources, puts a .config in place — one you supply, or the running
-# kernel's, or a defconfig — and compiles it. It refuses to invent a
+# the sources, puts a .config in place, one you supply, or the running
+# kernel's, or a defconfig, and compiles it. It refuses to invent a
 # configuration out of nothing: a kernel built from a guess is a machine that
 # boots to a blinking cursor.
 #
@@ -181,7 +181,7 @@ kernel_manual_build() {
 
   # A stage3 leaves no /usr/src/linux and emerging the sources does not make
   # one, so the default path stopped here on every manual install and asked the
-  # operator to run eselect by hand. It is run for them — but only for the
+  # operator to run eselect by hand. It is run for them, but only for the
   # default: a directory named on the command line is a choice, and pointing
   # the symlink somewhere else would quietly overrule it.
   if [[ ! -e "${root%/}${src}" && "$DRY_RUN" != "yes" ]] \

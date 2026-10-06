@@ -1,4 +1,4 @@
-# gentoo-install — development targets
+# gentoo-install, development targets
 #
 # Everything CI runs is runnable here, with the same arguments, so a failure in
 # a pull request can be reproduced without reading the workflow file.
@@ -21,7 +21,7 @@ SHELL_FILES = $(ENTRY) $(wildcard lib/*.sh) $(wildcard steps/*.sh) \
 DOCKER           ?= docker
 # Pinned, and not to `latest`. CI pulls these fresh on every run while a
 # contributor's machine has whatever it cached, so a moving tag means the two
-# disagree about what "formatted" means — which is what happened: shfmt:latest
+# disagree about what "formatted" means, which is what happened: shfmt:latest
 # published a development build, CI took it, the local cache kept the previous
 # one, and a commit that passed `make lint` here failed there on a comment
 # alignment nobody had touched. A version is also a thing a reader can look up.
@@ -32,7 +32,7 @@ IN_CONTAINER      = $(DOCKER) run --rm -v "$(CURDIR)":/mnt -w /mnt
 
 # The one image that writes into the checkout gets the caller's own id.
 # `make format` rewrites every script, and a container doing that as root
-# leaves root-owned files in the contributor's own tree — this repository
+# leaves root-owned files in the contributor's own tree, this repository
 # collected two that way, and the next edit failed with "Permission denied" on
 # a file its author owns. The linters and the test suite are left alone: they
 # write nothing here, and bats needs to be root inside its own container to
@@ -52,7 +52,7 @@ SHFMT_ARGS = --indent 2 --case-indent --binary-next-line
 
 .PHONY: help
 help: ## Show this help
-	@printf 'gentoo-install — make targets\n\n'
+	@printf 'gentoo-install, make targets\n\n'
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
 	  | awk 'BEGIN {FS = ":.*?## "} {printf "  \033[1;34m%-10s\033[0m %s\n", $$1, $$2}'
 	@printf '\nVersion comes from %s and from nowhere else.\n' '$(ENTRY)'

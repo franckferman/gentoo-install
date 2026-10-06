@@ -1,5 +1,5 @@
 # Is any function reachable from inside a command substitution able to install a
-# trap — directly, or through the functions it calls?
+# trap, directly, or through the functions it calls?
 #
 # Looking only for a literal `trap` in the substituted function is not enough,
 # and that gap is the whole lesson. crypt_secret_file() ran in "$( )" and called

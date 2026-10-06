@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — kernel variant: the Gentoo distribution kernel
+# gentoo-install, kernel variant: the Gentoo distribution kernel
 # ----------------------------------------------------------------------------
 # The default, and the one a first Gentoo install should get: portage installs
 # a kernel the way it installs anything else, sys-kernel/installkernel runs
 # dracut against the configuration step 70 has already written, and the machine
-# boots. sys-kernel/gentoo-kernel-bin is prebuilt — minutes, not hours — and
+# boots. sys-kernel/gentoo-kernel-bin is prebuilt, minutes, not hours, and
 # sys-kernel/gentoo-kernel builds the same configuration from source for anyone
 # who would rather compile.
 #
@@ -77,7 +77,7 @@ kernel_dist_kernel_build() {
     skip "linux-firmware not requested (kernel_firmware=no)"
   fi
 
-  # Installed, and /boot holds a kernel — but the image there may be older than
+  # Installed, and /boot holds a kernel, but the image there may be older than
   # the packages the initramfs is meant to carry, and this shortcut is where
   # that went unnoticed: clevis arrived on a later run, the module list was
   # right, the configuration was right, and the initramfs was the one built
@@ -113,7 +113,7 @@ kernel_dist_kernel_build() {
   }
 
   # A merge that already happened is a no-op, and this package deploys /boot from
-  # its postinst — so a first attempt that failed there leaves the package
+  # its postinst, so a first attempt that failed there leaves the package
   # installed and /boot empty, and every later run emerges nothing and then finds
   # nothing. That is not a corner case: a dracut module that will not build is
   # enough, and it is exactly what a --resume after such a failure walks into.
@@ -128,7 +128,7 @@ kernel_dist_kernel_build() {
       # The image that exists may predate a package that has just arrived. It
       # did here: clevis was installed on a second run, the module list was
       # right, the configuration was right, and the initramfs was the one built
-      # before any of that — so the machine had a sealed TPM slot it could not
+      # before any of that, so the machine had a sealed TPM slot it could not
       # use, and asked for the passphrase at every boot. The image itself is
       # asked what it carries; nothing else can answer.
       IFS=$'\t' read -r _ _ initrd <<<"$record"
@@ -153,7 +153,7 @@ kernel_dist_kernel_build() {
   fi
 
   # The dist kernel is signed by Gentoo's own key. That key is not enrolled in
-  # most firmware, so it is not a Secure Boot answer on its own — step 80 signs
+  # most firmware, so it is not a Secure Boot answer on its own, step 80 signs
   # with the operator's key when one is given, and says so when none is.
   ok "distribution kernel installed: ${package}"
 }

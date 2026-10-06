@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 #
-# gentoo-install — the command line: what it refuses, and what it puts on stdout
+# gentoo-install, the command line: what it refuses, and what it puts on stdout
 # ----------------------------------------------------------------------------
 # DESIGN.md §3 reserves standard output for values a function returns and for
 # --json. A helper that printed there would poison every $( ) that wraps a
@@ -18,7 +18,7 @@ load helper
 # --------------------------------------------------------------------------- #
 @test "--dry-run must write nothing at all on stdout" {
   # The whole run, every step, with the log and the journal inside $BATS_TMPDIR.
-  # Steps are expected to fail here — a container is not a target machine — and
+  # Steps are expected to fail here, a container is not a target machine, and
   # that is beside the point: whatever happens, stdout stays empty.
   gi_run --dry-run
   [ "$output" = "" ] || {

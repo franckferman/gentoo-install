@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — BIOS update: prove the flash can be survived, then flash it
+# gentoo-install, BIOS update: prove the flash can be survived, then flash it
 # ----------------------------------------------------------------------------
 # preflight answers one question in nine checks: is there a proven way into
 # this container that does not go through the TPM? It writes what it found into
@@ -421,9 +421,9 @@ init_err_log() {
   # A fixed name in a world-writable directory is a file any local user can
   # replace with a symlink before this runs, and these tools are run as root:
   # `: >"$ERR_LOG"` then truncates whatever it points at, and the chmod beside
-  # it changes that file's mode. The installer learned this one the hard way —
+  # it changes that file's mode. The installer learned this one the hard way -
   # `--log-file /dev/null` under sudo reached `chmod 0600 /dev/null` and left
-  # the machine without a working shell — and the tools never did.
+  # the machine without a working shell, and the tools never did.
   #
   # rm unlinks the symlink itself and never follows it. The create that
   # follows is O_EXCL, so if the name is taken again in between it fails
@@ -501,7 +501,7 @@ resolve_device() {
   # This asked vgs about "vg1", which is the group the machine this tooling
   # grew up on happened to have. gentoo-install creates vg0, and a layout
   # without LVM has no group at all, so on the machines this project installs
-  # the answer was always "Cannot tell which container to check" — which is
+  # the answer was always "Cannot tell which container to check", which is
   # exactly the moment an operator does not want to be told to work it out.
   #
   # A group whose physical volume is an open LUKS mapper is a group inside a

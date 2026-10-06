@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 #
-# gentoo-install — repository hygiene
+# gentoo-install, repository hygiene
 # ----------------------------------------------------------------------------
 # This project was extracted from a private installer that ran on named
 # machines inside one company. Nothing of that provenance may ship, and the
@@ -51,7 +51,7 @@ GI_INTERNAL_TOKENS='trinity|cagip|ca-gip|matric|gundabad|thrain|keepass|gps_'
 
 @test "the French working notes may name an internal system only where they ask for the check" {
   # Everything the previous test cannot scan, scanned with the tokens that do
-  # not collide with the prose of those two documents — including matricule,
+  # not collide with the prose of those two documents, including matricule,
   # the full form that "matric" was shortened from.
   local tokens='gundabad|thrain|ca-gip|keepass|matricule'
   local file hits=""
@@ -100,7 +100,7 @@ GI_INTERNAL_TOKENS='trinity|cagip|ca-gip|matric|gundabad|thrain|keepass|gps_'
   # release tag names somebody else's version, or the same one twice.
   #
   # So is any version carrying a suffix. A kernel the README quotes from a
-  # real install — 6.18.48-gentoo-dist-bin — is not a claim about this
+  # real install, 6.18.48-gentoo-dist-bin, is not a claim about this
   # project's version, and reading it as one pushes the documentation towards
   # saying less about what was actually run, which is the opposite of the
   # point. Only a bare N.N.N counts as a claim.
@@ -110,7 +110,7 @@ GI_INTERNAL_TOKENS='trinity|cagip|ca-gip|matric|gundabad|thrain|keepass|gps_'
   # this project never had. A drawing is not a document making a claim.
   #
   # And so is a pinned container image. The Makefile names shellcheck 0.11.0,
-  # shfmt 3.14.0 and bats 1.14.0 — three other projects' versions, pinned
+  # shfmt 3.14.0 and bats 1.14.0, three other projects' versions, pinned
   # precisely so that CI and a contributor agree on what "formatted" means.
   for file in README.md CHANGELOG.md CONTRIBUTING.md Makefile \
     docs/DESIGN.md docs/index.html .github/workflows/ci.yml \
@@ -212,7 +212,7 @@ GI_INTERNAL_TOKENS='trinity|cagip|ca-gip|matric|gundabad|thrain|keepass|gps_'
   # Three drifts of this shape shipped before this test existed: --device was
   # declared and read by nobody while lib/disk.sh read `disk`; 95_finalize read
   # `layout` where the setting is `disk_layout`; and 80_boot read
-  # `secureboot_keyfile`, which nothing declared — so Secure Boot signing could
+  # `secureboot_keyfile`, which nothing declared, so Secure Boot signing could
   # never be switched on, and the flag was rejected as an unknown setting.
   #
   # Direct CFG[key] reads count too: chroot_target() read CFG[target], which no
@@ -247,8 +247,8 @@ GI_INTERNAL_TOKENS='trinity|cagip|ca-gip|matric|gundabad|thrain|keepass|gps_'
 
   # And the candidate lists. _sys_cfg and _portage_cfg take a fallback and then
   # every spelling a step is willing to answer to, which is a second way to
-  # read a setting and was not scanned: `locales` — the plural, the whole point
-  # of a system in more than one language — was read by step 90 and declared by
+  # read a setting and was not scanned: `locales`, the plural, the whole point
+  # of a system in more than one language, was read by step 90 and declared by
   # nothing, so `--locales` came back "Unknown option" and a machine could only
   # ever be given one. `lang` and `keyboard` sat in the same lists, dead.
   grep -rhvE '^[[:space:]]*#' \
@@ -262,7 +262,7 @@ GI_INTERNAL_TOKENS='trinity|cagip|ca-gip|matric|gundabad|thrain|keepass|gps_'
   # And the third helper of that shape, which had no fallback argument and so
   # matched neither pattern above: step 10's. Ten of the twelve names it read
   # were declared by nothing. `_pf_cfg_first fs filesystem root_fs` was the one
-  # that cost something — the answer was always the ext4 fallback, so mkfs.btrfs,
+  # that cost something, the answer was always the ext4 fallback, so mkfs.btrfs,
   # mkfs.xfs and mkfs.f2fs were never required and a btrfs install on a medium
   # without btrfs-progs got a green "Required tools: N present" from the one
   # step whose whole job is to say so before the disk is touched.
@@ -292,7 +292,7 @@ GI_INTERNAL_TOKENS='trinity|cagip|ca-gip|matric|gundabad|thrain|keepass|gps_'
   # the test whose whole purpose is to notice exactly that.
   #
   # So the shape is enumerated instead of trusted. A helper that walks a list
-  # of candidate names — `for key in "$@"` over `CFG[$key]` — is a way to read
+  # of candidate names, `for key in "$@"` over `CFG[$key]`, is a way to read
   # a setting, and the scan above has to know its spelling. Adding one is
   # fine; adding one without teaching the scan is what this refuses.
   local found expected
@@ -331,7 +331,7 @@ GI_INTERNAL_TOKENS='trinity|cagip|ca-gip|matric|gundabad|thrain|keepass|gps_'
   #
   # There is no allowed list, and that is the point. There was one, of eight
   # keys that no step wrote because a declared setting and a fallback carried
-  # the value instead — which is exactly a --resume that forgets what the first
+  # the value instead, which is exactly a --resume that forgets what the first
   # run chose: the kernel it built binary or from source, the initramfs
   # generator, the key file the initramfs looks for, the logical volume holding
   # root. All eight are journalled now. If this test ever needs an exception
@@ -371,7 +371,7 @@ GI_INTERNAL_TOKENS='trinity|cagip|ca-gip|matric|gundabad|thrain|keepass|gps_'
   # Steps 20 and 30 decide: they read CFG because CFG is the operator asking.
   # Every step after them reads back a decision already made, and the run that
   # reads it back is very often the one launched without the configuration
-  # file, where CFG holds only the built-in defaults — crypt = luks-passphrase
+  # file, where CFG holds only the built-in defaults, crypt = luks-passphrase
   # and crypt_name = gentoo. Both cost a real failure. Step 50 tried to open a
   # LUKS container on an install the operator had asked to leave plain, and
   # step 75 loaded the passphrase variant on a luks-tpm machine, found it has
@@ -440,8 +440,8 @@ GI_INTERNAL_TOKENS='trinity|cagip|ca-gip|matric|gundabad|thrain|keepass|gps_'
 # --------------------------------------------------------------------------- #
 @test "two files are compared with whatever the medium carries" {
   # backup_file() used cmp to avoid stacking a second identical backup. cmp
-  # comes from diffutils, and the Gentoo minimal ISO — the medium this
-  # installer is written for — does not have it, so every write during an
+  # comes from diffutils, and the Gentoo minimal ISO, the medium this
+  # installer is written for, does not have it, so every write during an
   # install printed "cmp: command not found" and then took a backup it did not
   # need, a failed comparison reading as "different".
   local dir
@@ -532,7 +532,7 @@ GI_INTERNAL_TOKENS='trinity|cagip|ca-gip|matric|gundabad|thrain|keepass|gps_'
 
   # The two that had drifted, and the one that could. The page said 51 stage3
   # variants where the catalogue holds 19, and 199 tests where the suite holds
-  # far more — the most-read numbers on the page, neither of them counted.
+  # far more, the most-read numbers on the page, neither of them counted.
   grep -q "<div class=\"stat-num\">${stages}</div><div class=\"stat-label\">Stage3 variants" "$page" || {
     printf 'the catalogue holds %s variants; the page says otherwise:\n%s\n' "$stages" \
       "$(grep -o '<div class="stat-num">[0-9]*</div><div class="stat-label">Stage3 variants' "$page")" >&2
@@ -563,7 +563,7 @@ GI_INTERNAL_TOKENS='trinity|cagip|ca-gip|matric|gundabad|thrain|keepass|gps_'
   # The two documents disagreed for several days and the page was the one that
   # was wrong: it said systemd-boot had been booted "as far as the passphrase
   # prompt", and docs/TESTING.md said "all four pass" over a table with no
-  # evidence column. Nothing had ever been quoted for systemd-boot — no boot
+  # evidence column. Nothing had ever been quoted for systemd-boot, no boot
   # log, no bootctl list. The claim was written from the shape of the matrix.
   #
   # docs/TESTING.md now carries the status of record, one row per bootloader

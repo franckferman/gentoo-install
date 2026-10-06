@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# gentoo-install — ui: the four ways this installer asks a question
+# gentoo-install, ui: the four ways this installer asks a question
 # ----------------------------------------------------------------------------
 # confirm() for a reversible choice, confirm_typed() for an irreversible one,
 # ask_tri() for a setting that can be answered up front or left to the moment,
@@ -33,7 +33,7 @@ _ui_input_source() {
 }
 
 # --------------------------------------------------------------------------- #
-#  confirm — a reversible choice                                              #
+#  confirm, a reversible choice                                              #
 # --------------------------------------------------------------------------- #
 confirm() {
   # Args: $1 = question, $2 = default when the operator just presses enter
@@ -62,7 +62,7 @@ confirm() {
 }
 
 # --------------------------------------------------------------------------- #
-#  confirm_typed — a proof, not a confirmation                                #
+#  confirm_typed, a proof, not a confirmation                                #
 # --------------------------------------------------------------------------- #
 confirm_typed() {
   # Args: $1 = what is about to happen, $2 = the exact string to type.
@@ -98,7 +98,7 @@ confirm_typed() {
 }
 
 # --------------------------------------------------------------------------- #
-#  ask_tri — ask|yes|no                                                       #
+#  ask_tri, ask|yes|no                                                       #
 # --------------------------------------------------------------------------- #
 ask_tri() {
   # A boolean cannot express "ask me". Anything whose wrong answer destroys
@@ -138,7 +138,7 @@ ask_tri() {
 }
 
 # --------------------------------------------------------------------------- #
-#  prompt_secret — never echoed, never journalled                             #
+#  prompt_secret, never echoed, never journalled                             #
 # --------------------------------------------------------------------------- #
 prompt_secret() {
   # Args: $1 = name of the variable to fill, $2 = prompt,
@@ -189,7 +189,7 @@ prompt_secret() {
 }
 
 # --------------------------------------------------------------------------- #
-#  menu — the guided mode                                                     #
+#  menu, the guided mode                                                     #
 # --------------------------------------------------------------------------- #
 menu() {
   # Args: $1 = title, $2.. = the entries.
@@ -205,7 +205,7 @@ menu() {
   fi
 
   if [[ "$NON_INTERACTIVE" == "yes" ]] || ! core_have_tty; then
-    skip "${title}: taking the first entry (${1}) — no terminal to ask on"
+    skip "${title}: taking the first entry (${1}), no terminal to ask on"
     printf '%s\n' "$1"
     return 0
   fi

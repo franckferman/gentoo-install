@@ -5,7 +5,7 @@
 # This suite exists because of a real incident. `--log-file /dev/null` under
 # sudo reached `chmod 0600 /dev/null`, which succeeded. Every unprivileged
 # process on the machine then lost the ability to write to /dev/null, and each
-# shell that redirected to it died before running its command — the machine had
+# shell that redirected to it died before running its command, the machine had
 # no working shell until /dev/null was recreated by hand.
 
 load helper
@@ -63,7 +63,7 @@ load helper
 @test "state_init does not re-mode a state directory it did not create" {
   # --state-dir names a path the caller chose. Handed an existing shared
   # directory, a root-run installer that chmod 0700'd it would lock every other
-  # user out of it — the /tmp sticky bit is the case that matters.
+  # user out of it, the /tmp sticky bit is the case that matters.
   local dir
   dir="$(gi_tmp)/shared"
   mkdir -p "$dir"
@@ -94,8 +94,8 @@ load helper
   # The replacement is an awk that starts printing at the open marker and
   # swallows lines until the close marker. With no close marker it swallows to
   # end of file: a make.conf whose closing line an etc-update merge or a hand
-  # edit had removed came back four lines shorter — USE, ACCEPT_LICENSE,
-  # VIDEO_CARDS and GRUB_PLATFORMS gone — and the run said "block written".
+  # edit had removed came back four lines shorter, USE, ACCEPT_LICENSE,
+  # VIDEO_CARDS and GRUB_PLATFORMS gone, and the run said "block written".
   local dir f
   dir="$(gi_tmp)"
   f="${dir}/make.conf"

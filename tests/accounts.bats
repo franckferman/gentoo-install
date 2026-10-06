@@ -1,6 +1,6 @@
 #!/usr/bin/env bats
 #
-# gentoo-install — accounts, groups, per-account privilege and the root lock
+# gentoo-install, accounts, groups, per-account privilege and the root lock
 # ----------------------------------------------------------------------------
 # The record format is checked the way lib/disk.sh checks disk_volumes: every
 # field, before anything is created, because useradd refuses a whole account
@@ -223,7 +223,7 @@ gi_parse() {
 }
 
 # --------------------------------------------------------------------------- #
-#  root_lock — a proof, and --force does not lift it (DESIGN.md §12)          #
+#  root_lock, a proof, and --force does not lift it (DESIGN.md §12)          #
 # --------------------------------------------------------------------------- #
 gi_root_lock() {
   # Args: $1 = tree, $2 = accounts, $3.. = extra "key=value" settings.
@@ -351,7 +351,7 @@ gi_root_lock() {
 @test "a musl target gets no locale.gen and no to-do nobody can do" {
   # musl has no locale-gen and never will. The step wrote /etc/locale.gen
   # anyway, said the locales "were listed, not built", and handed over
-  # `locale-gen && eselect locale set en_US.UTF-8` to run by hand — a command
+  # `locale-gen && eselect locale set en_US.UTF-8` to run by hand, a command
   # that cannot succeed on such a system. A to-do nobody can do reads as
   # unfinished work on a machine that is finished.
   local dir
@@ -365,7 +365,7 @@ gi_root_lock() {
     _sys_locales "$1"' "$dir"
   [ "$status" -eq 0 ]
   [ ! -e "${dir}/etc/locale.gen" ]
-  # It may say the word — "musl: no locale-gen" is the explanation. What it
+  # It may say the word, "musl: no locale-gen" is the explanation. What it
   # must not do is hand over work.
   [[ "$stderr" != *"to do by hand"* ]] || {
     printf 'a to-do nobody can do:\n%s\n' "$stderr" >&2
@@ -407,7 +407,7 @@ gi_root_lock() {
   # The same shape, and it cost more: with ssh_key unreachable, the branch
   # that turns password authentication off could never be taken, and the
   # warning that fires instead named `ssh_key = /path/to/id_ed25519.pub` as
-  # the remedy — a setting nothing declared.
+  # the remedy, a setting nothing declared.
   local dir
   dir="$(gi_tmp)/sshkey"
   mkdir -p "${dir}/home/alice" "${dir}/etc/ssh"
@@ -426,8 +426,8 @@ gi_root_lock() {
 }
 
 @test "the key goes to the account the list names, not to the setting it replaced" {
-  # accounts supersedes user — _sys_accounts_records says so out loud and then
-  # refuses to merge them — but _sys_sshd read CFG[user] anyway. So the
+  # accounts supersedes user, _sys_accounts_records says so out loud and then
+  # refuses to merge them, but _sys_sshd read CFG[user] anyway. So the
   # documented way of declaring an account silently switched off the ssh-key
   # half of this part: no key was installed anywhere, password authentication
   # stayed on, and the run warned "no authorized key was supplied" about a key
