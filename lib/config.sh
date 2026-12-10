@@ -267,7 +267,7 @@ config_init_defaults() {
   # Behaviour
   set_default dry_run "no"         # yes|no
   set_default assume_yes "no"      # yes|no
-  set_default force "no"           # yes|no, lifts confirmations, never proofs
+  set_default force "no"           # yes|no - lifts confirmations, never proofs
   set_default non_interactive "no" # yes|no
   set_default resume "no"          # yes|no
   set_default restart "no"         # yes|no

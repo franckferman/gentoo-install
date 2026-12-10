@@ -99,7 +99,7 @@ disk_init_defaults() {
   set_default disk ""                # empty: detect, then ask
   set_default disk_layout "desktop"  # minimal|server|desktop|custom
   set_default disk_filesystem "ext4" # ext4|xfs|btrfs|f2fs
-  set_default disk_lvm "auto"        # auto|yes|no, auto follows the layout
+  set_default disk_lvm "auto"        # auto|yes|no - auto follows the layout
   set_default disk_vg "vg0"
   set_default disk_swap "auto" # auto|none|<size>
 

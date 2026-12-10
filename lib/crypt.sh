@@ -79,7 +79,7 @@ crypt_config_defaults() {
   # A second, independent way in. Conservative by default only in the sense
   # that it costs the operator one more prompt: switching it off leaves a
   # machine whose single credential, once lost, loses the disk with it.
-  set_default crypt_recovery "yes" # yes|no, luks-tpm refuses no
+  set_default crypt_recovery "yes" # yes|no - luks-tpm refuses no
 
   # Secrets never come from a flag: argv is world-readable through ps. These
   # name a file whose first line is the secret; the environment variables
